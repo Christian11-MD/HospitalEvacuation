@@ -434,8 +434,12 @@ public class MotorSimulacion {
                 // 2.5 MOVIMIENTO DENTRO DEL PISO
                 // ======================================
 
+                Piso pisoSiguiente = hospital.obtenerPiso(siguiente.piso());
+                double costoCeldaSiguiente = pisoSiguiente
+                        .getCelda(siguiente.x(), siguiente.y()).getCosto();
                 agente.progresoMovimiento +=
-                        agente.persona.getVelocidad() * INTERVALO;
+                        agente.persona.getVelocidad() * INTERVALO
+                                / costoCeldaSiguiente;
 
                 if (agente.progresoMovimiento < 1.0) {
                     continue;
@@ -672,7 +676,8 @@ public class MotorSimulacion {
                             actual,
                             List.of(destino),
                             agente.persona.getPerfilMovilidad(),
-                            conexionesPermitidas
+                            conexionesPermitidas,
+                            agente.persona.getVelocidad()
                     );
 
             if (!alternativa.isEncontrada() || alternativa.getRuta().isEmpty()) {
