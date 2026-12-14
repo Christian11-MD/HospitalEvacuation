@@ -62,7 +62,7 @@ por escalera y libera los recursos al completarlo.
 Si hay n solicitudes, m integrantes de personal y w turnos, el algoritmo
 recorre las solicitudes pendientes en cada turno y mezcla el personal al
 comienzo de cada turno. Su costo queda acotado por
-O(w·n + w·m log m), además del costo de construir las asignaciones.
+O(w·n + w·m), además del costo de construir las asignaciones.
 
 ## 4. A* y sistemas complejos
 
