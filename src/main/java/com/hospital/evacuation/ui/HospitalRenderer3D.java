@@ -285,13 +285,20 @@ final class HospitalRenderer3D {
             peldaño.setTranslateZ(z + (i - 5.5) * 0.55);
             world.getChildren().add(peldaño);
         }
+        // Las barandas se dividen en dos tramos para dejar libre el
+        // acceso lateral desde el corredor en el descanso de cada planta.
+        // La abertura central coincide con la celda de la escalera (CELL).
+        double longitudTramo = (7.0 - CELL) / 2.0;
+        double desplazamientoTramo = (CELL + longitudTramo) / 2.0;
         for (int side : new int[]{-1, 1}) {
-            Box baranda = new Box(0.10, FLOOR_GAP, 7.0);
-            baranda.setMaterial(material("#7665a5"));
-            baranda.setTranslateX(x + side * 0.78);
-            baranda.setTranslateY(-FLOOR_GAP / 2.0);
-            baranda.setTranslateZ(z);
-            world.getChildren().add(baranda);
+            for (int extremo : new int[]{-1, 1}) {
+                Box baranda = new Box(0.10, FLOOR_GAP, longitudTramo);
+                baranda.setMaterial(material("#7665a5"));
+                baranda.setTranslateX(x + side * 0.78);
+                baranda.setTranslateY(-FLOOR_GAP / 2.0);
+                baranda.setTranslateZ(z + extremo * desplazamientoTramo);
+                world.getChildren().add(baranda);
+            }
         }
     }
 
