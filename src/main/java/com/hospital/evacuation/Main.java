@@ -626,7 +626,8 @@ public class Main {
                             persona.getUbicacion(),
                             destinos,
                             perfil,
-                            conexionesPermitidas
+                            conexionesPermitidas,
+                            persona.getVelocidad()
                     );
 
             if (resultado.isEncontrada()) {
