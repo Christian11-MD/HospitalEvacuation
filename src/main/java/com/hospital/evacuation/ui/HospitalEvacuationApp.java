@@ -114,19 +114,15 @@ public class HospitalEvacuationApp extends Application {
         PlanificadorRutas planificador = new PlanificadorRutas();
         List<Ubicacion> salidas = List.of(new Ubicacion(1, 1, 10), new Ubicacion(1, 28, 10));
         List<Ubicacion> zonaSegura = List.of(new Ubicacion(2, 28, 8));
+        int personalMedicoTotal = (int) poblacion.stream()
+                .filter(p -> p.getTipo() == TipoPersona.PERSONAL_MEDICO)
+                .count();
         for (Persona persona : poblacion) {
             PerfilMovilidad perfil = persona.getPerfilMovilidad();
-            boolean requiere = perfil.requiereAsistencia();
-            boolean equipoEscalera = perfil == PerfilMovilidad.SILLA_RUEDAS
-                    ? config.cantidadSillasEvacuacion() > 0
-                    : perfil == PerfilMovilidad.CAMILLA && config.cantidadEquiposCamilla() > 0;
-            boolean destinoSeguro = requiere && persona.getUbicacion().piso() == 2
-                    && !config.ascensorHabilitado() && !equipoEscalera;
-            Set<TipoConexion> permitidas = perfil == PerfilMovilidad.AUTONOMO
-                    ? EnumSet.allOf(TipoConexion.class)
-                    : config.ascensorHabilitado()
-                    ? EnumSet.of(TipoConexion.ASCENSOR_EVACUACION)
-                    : EnumSet.of(TipoConexion.ESCALERA);
+            boolean destinoSeguro = PoliticaRutasEvacuacion.debeIrAZonaSegura(
+                    persona, config, personalMedicoTotal);
+            Set<TipoConexion> permitidas = PoliticaRutasEvacuacion.conexionesPermitidas(
+                    persona, config, personalMedicoTotal);
             ResultadoRutaHospital ruta = planificador.buscarRutaMasCercana(hospital,
                     persona.getUbicacion(), destinoSeguro ? zonaSegura : salidas,
                     perfil, permitidas, persona.getVelocidad());
