@@ -93,12 +93,15 @@ las repeticiones.
 
 1. Mostrar los dos pisos y explicar la leyenda.
 2. Identificar un paciente autónomo, uno en silla y uno en camilla.
-3. Iniciar la evacuación y explicar cómo se mueven los agentes.
-4. Pausar y continuar la simulación.
-5. Mostrar las métricas finales y los puntos con más bloqueos.
-6. Ejecutar la comparación con ascensor habilitado y deshabilitado.
-7. Explicar por qué se necesitan varias repeticiones Monte Carlo y no basta
-   con una sola corrida.
+3. Con el selector activado, ejecutar el escenario con ascensor habilitado.
+4. Pausar y continuar; observar que las sillas de ruedas usan el ascensor y
+   que los pacientes en camilla pueden utilizar escaleras con asistencia.
+5. Reiniciar, desactivar el selector del ascensor y ejecutar el escenario sin
+   ascensor. Comprobar que las sillas de ruedas del segundo piso no bajan por
+   escaleras y se dirigen a la zona segura interna.
+6. Mostrar las métricas finales y los puntos con más bloqueos.
+7. Ejecutar la comparación Monte Carlo de 20 repeticiones y explicar por qué
+   se necesitan múltiples experimentos para estudiar la variabilidad.
 
 ## 6. Resultado del escenario base
 
