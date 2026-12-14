@@ -248,6 +248,10 @@ public class GestorAsistencia {
         return personalMedico.size() - personalOcupado.size();
     }
 
+    public synchronized int getCantidadPersonalMedico() {
+        return personalMedico.size();
+    }
+
     public synchronized int getSillasDisponibles() {
         return configuracion.cantidadSillasEvacuacion()
                 - sillasOcupadas;
