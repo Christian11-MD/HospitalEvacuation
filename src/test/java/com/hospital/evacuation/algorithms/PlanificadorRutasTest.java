@@ -27,11 +27,13 @@ class PlanificadorRutasTest {
         );
 
         int rutasEncontradas = 0;
+        int personalMedicoTotal = (int) poblacion.stream()
+                .filter(p -> p.getTipo() == TipoPersona.PERSONAL_MEDICO)
+                .count();
         for (Persona persona : poblacion) {
             Set<TipoConexion> permitidas =
-                    persona.getPerfilMovilidad() == PerfilMovilidad.AUTONOMO
-                            ? EnumSet.allOf(TipoConexion.class)
-                            : EnumSet.of(TipoConexion.ASCENSOR_EVACUACION);
+                    com.hospital.evacuation.simulation.PoliticaRutasEvacuacion
+                            .conexionesPermitidas(persona, configuracion, personalMedicoTotal);
 
             var resultado = planificador.buscarRutaMasCercana(
                     hospital, persona.getUbicacion(), destinos,
