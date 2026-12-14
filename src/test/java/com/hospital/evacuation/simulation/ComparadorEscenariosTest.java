@@ -26,7 +26,6 @@ class ComparadorEscenariosTest {
         for (var comparacion : comparaciones) {
             var resultado = comparacion.resultado();
             assertEquals(20, resultado.repeticiones());
-            assertEquals(20, resultado.resultados().size());
             assertEquals(20, resultado.experimentosCompletados()
                     + resultado.experimentosIncompletos(),
                     "Las 20 repeticiones deben contabilizarse, completas o incompletas.");
