@@ -17,8 +17,10 @@ public final class ComparadorEscenarios {
         for (int i = 0; i < escenarios.size(); i++) {
             ConfiguracionEscenario c = Objects.requireNonNull(escenarios.get(i));
             Hospital h = Objects.requireNonNull(fabricaHospital.apply(c));
-            ResultadoMonteCarlo r = new SimuladorMonteCarlo(c).ejecutar(h, repeticiones,
-                    semilla + i * 1_000_003L, umbral);
+            // Semillas comunes: cada repetición usa la misma población aleatoria
+            // en todos los escenarios, reduciendo el sesgo de la comparación.
+            ResultadoMonteCarlo r = new SimuladorMonteCarlo(c).ejecutar(
+                    h, repeticiones, semilla, umbral);
             salida.add(new Comparacion(c, r));
         }
         return List.copyOf(salida);
