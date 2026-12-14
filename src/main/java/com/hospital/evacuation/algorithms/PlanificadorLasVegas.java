@@ -6,7 +6,8 @@ import java.util.*;
  * Asignador aleatorizado de tipo Las Vegas. Aleatoriza el orden de atención y
  * la selección del personal, pero valida todas las restricciones antes de
  * devolver cada asignación. Nunca reutiliza personas ni excede equipos.
- * Devuelve un plan factible (no afirma ser el óptimo global).
+ * Solo declara éxito cuando todas las solicitudes quedan asignadas.
+ * No afirma encontrar el óptimo global.
  */
 public final class PlanificadorLasVegas {
     public enum Equipo { SILLA_EVACUACION, EQUIPO_CAMILLA }
@@ -67,7 +68,10 @@ public final class PlanificadorLasVegas {
             asignaciones.add(new Asignacion(solicitud.idPaciente(), solicitud.equipo(), equipo));
             if (silla) sillasRestantes--; else camillasRestantes--;
         }
-        return new Resultado(!asignaciones.isEmpty() || solicitudes.isEmpty(),
-                asignaciones, decisiones, semilla);
+        // Una solución Las Vegas solo es válida si satisface TODAS las solicitudes.
+        // No se devuelve una asignación parcial como si fuera un plan completo.
+        boolean completa = asignaciones.size() == solicitudes.size();
+        return new Resultado(completa,
+                completa ? asignaciones : List.of(), decisiones, semilla);
     }
 }
