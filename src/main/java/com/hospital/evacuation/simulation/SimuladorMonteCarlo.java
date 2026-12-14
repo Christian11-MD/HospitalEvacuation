@@ -489,7 +489,7 @@ public class SimuladorMonteCarlo {
             resultado.frecuenciaPuntosCongestion().forEach(
                     (ubicacion, frecuencia) ->
                             System.out.printf(
-                                    "%s -> presente entre los cinco principales "
+                                    "%s -> presente entre los diez principales "
                                             + "en %d de %d experimentos%n",
                                     ubicacion,
                                     frecuencia,
