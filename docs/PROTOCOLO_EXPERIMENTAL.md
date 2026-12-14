@@ -59,39 +59,59 @@ superación del umbral usan todas las repeticiones; una repetición incompleta
 se cuenta como fallo para el umbral. Los bloqueos acumulados no son episodios
 únicos ni equivalen directamente a segundos perdidos.
 
-## Prueba de regresión del escenario predeterminado
+## Ejecución de referencia del escenario predeterminado
 
-En la prueba automatizada con población de semilla fija y la configuración
-predeterminada, el tiempo pasó de **134.75 s** en la versión anterior de la
-política de rutas a **74.50 s** con la selección de conexiones basada en
-duración y disponibilidad de recursos. La reducción observada en esa ejecución
-determinista es aproximadamente **44.7%**.
+En la ejecución visual más reciente reportada para la configuración
+predeterminada se obtuvieron los siguientes valores:
 
-Este dato es una prueba de regresión de una población y una semilla concretas;
-no es el promedio Monte Carlo ni una garantía para otras poblaciones. Para
-conclusiones experimentales deben utilizarse las repeticiones y estadísticas
-definidas en este protocolo.
+- Personas evacuadas por salidas exteriores: **60 de 60**.
+- Personas en zona segura interna: **0**.
+- Personas pendientes: **0**.
+- Tiempo simulado: **88.50 s**.
+- Movimientos completados: **862**.
+- Intentos de avance bloqueados: **1643**.
+
+La ejecución terminó con todas las personas en un destino final. Que la zona
+segura interna muestre cero no representa por sí solo un error: en el escenario
+predeterminado el ascensor está habilitado y las personas con silla de ruedas
+pueden utilizarlo para llegar a una salida exterior. La zona segura interna se
+utiliza como destino alternativo cuando una persona asistida no dispone de una
+conexión vertical compatible.
+
+Estos valores corresponden a una ejecución visual concreta, no al promedio
+Monte Carlo ni a una garantía para otras poblaciones. La prueba automatizada
+de regresión comprueba además que el escenario de semilla fija complete la
+evacuación y se mantenga por debajo de 100 segundos.
 
 ## Resultados de la comparación de referencia
 
-La prueba automatizada de comparación ejecutó 20 repeticiones por escenario,
-con semilla base `20261213` y umbral de 120 s. En esa muestra, las 20
-repeticiones completaron en ambos escenarios.
+La comparación automatizada más reciente ejecutó 20 repeticiones por
+escenario, con semillas pareadas desde la semilla base `20261213` y umbral
+experimental de 120 s.
 
 | Indicador | Ascensor habilitado | Ascensor deshabilitado |
 |---|---:|---:|
-| Evacuaciones completas | 20/20 | 20/20 |
-| Tiempo promedio | 93.65 s | 96.11 s |
-| Desviación estándar | 23.07 s | 31.34 s |
-| Percentil 95 | 134.00 s | 173.25 s |
-| Supera umbral de 120 s | 15.00% | 15.00% |
-| Espera acumulada promedio | 601.38 s | 624.40 s |
-| Bloqueos acumulados promedio | 2405.50 | 2497.60 |
+| Evacuaciones completas | 20/20 (100%) | 18/20 (90%) |
+| Evacuaciones incompletas | 0 | 2 |
+| Tiempo promedio de evacuaciones completas | 109.36 s | 116.96 s |
+| Desviación estándar | 20.13 s | 32.88 s |
+| Percentil 95 | 131.75 s | 185.25 s |
+| Supera umbral o no completa | 25.00% | 40.00% |
+| Espera acumulada promedio | 568.41 s | 5975.93 s |
+| Intentos de avance bloqueados promedio | 2273.00 | 23903.50 |
 
-En esta muestra el ascensor habilitado presenta menor tiempo promedio y menor
-dispersión. Estos valores son resultados de una ejecución reproducible con
-20 semillas pareadas, no una garantía universal ni una validación de seguridad.
-Los bloqueos acumulados cuentan intentos bloqueados, no episodios únicos.
+Los promedios, la desviación estándar y el percentil 95 del tiempo se calculan
+solo con las evacuaciones completas. Por eso, el escenario sin ascensor tiene
+18 tiempos completos en sus estadísticas de duración; las dos repeticiones
+incompletas sí se cuentan como fallos al calcular la probabilidad de completar
+y la proporción que supera el umbral.
+
+En esta muestra, el escenario con ascensor obtuvo más evacuaciones completas,
+menor tiempo promedio entre las completas, menor dispersión y menos espera y
+bloqueos acumulados. Es evidencia experimental del comportamiento de este
+modelo y estas semillas, no una garantía universal ni una validación de
+seguridad. Los bloqueos son intentos de avance que encontraron una celda
+ocupada, no episodios únicos de congestión.
 
 ## Procedimiento recomendado
 
