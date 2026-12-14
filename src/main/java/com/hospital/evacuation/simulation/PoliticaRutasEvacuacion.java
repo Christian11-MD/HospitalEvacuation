@@ -34,17 +34,12 @@ public final class PoliticaRutasEvacuacion {
             permitidas.add(TipoConexion.ASCENSOR_EVACUACION);
         }
 
-        int personalNecesario;
-        boolean equipoDisponible;
-        if (persona.getPerfilMovilidad() == PerfilMovilidad.SILLA_RUEDAS) {
-            personalNecesario = configuracion.personalPorSilla();
-            equipoDisponible = configuracion.cantidadSillasEvacuacion() > 0;
-        } else {
-            personalNecesario = configuracion.personalPorCamilla();
-            equipoDisponible = configuracion.cantidadEquiposCamilla() > 0;
-        }
-
-        if (equipoDisponible && personalMedicoTotal >= personalNecesario) {
+        // Las sillas de ruedas no utilizan escaleras: su ruta vertical
+        // debe ser siempre el ascensor de evacuación.
+        // Las camillas sí pueden usar escaleras si hay equipo y personal.
+        if (persona.getPerfilMovilidad() == PerfilMovilidad.CAMILLA
+                && configuracion.cantidadEquiposCamilla() > 0
+                && personalMedicoTotal >= configuracion.personalPorCamilla()) {
             permitidas.add(TipoConexion.ESCALERA);
         }
 
