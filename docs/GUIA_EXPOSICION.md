@@ -100,22 +100,38 @@ las repeticiones.
 7. Explicar por qué se necesitan varias repeticiones Monte Carlo y no basta
    con una sola corrida.
 
-## 6. Resultado de la prueba de regresión
+## 6. Resultado del escenario base
 
-Con la población predeterminada y la misma semilla, la prueba automatizada
-registró 134.75 s antes de la política de rutas con recursos y 74.50 s después.
-La reducción es de aproximadamente 44.7%. Explica que se trata de una
-comparación determinista de una semilla concreta; los promedios y la
-variabilidad se deben presentar con los experimentos Monte Carlo.
+En la ejecución visual más reciente reportada, el escenario predeterminado
+evacuó a 60 de 60 personas por las salidas exteriores en 88.50 s simulados.
+Registró 862 movimientos y 1643 intentos de avance bloqueados, sin personas
+pendientes. La zona segura interna quedó en cero porque, con el ascensor
+habilitado, los agentes asistidos pudieron dirigirse a las salidas exteriores.
+Esa zona se reserva como destino alternativo cuando no existe una conexión
+vertical compatible. Estos datos corresponden a una ejecución concreta; no
+deben confundirse con promedios de Monte Carlo.
 
 ## 7. Comparación Monte Carlo de referencia
 
-En una comparación reproducible de 20 repeticiones por escenario (semilla
-base `20261213`), ambos escenarios completaron 20 de 20 evacuaciones. Con el
-ascensor habilitado, el tiempo promedio fue 93.65 s y el percentil 95 fue
-134.00 s; sin ascensor, el promedio fue 96.11 s y el percentil 95 fue
-173.25 s. La muestra sugiere una ventaja del ascensor en tiempo y variabilidad,
-pero no permite generalizar a todos los hospitales ni escenarios.
+La comparación más reciente ejecutó 20 repeticiones por escenario con semillas
+pareadas desde `20261213` y umbral de 120 s.
+
+| Indicador | Con ascensor | Sin ascensor |
+|---|---:|---:|
+| Evacuaciones completas | 20/20 (100%) | 18/20 (90%) |
+| Tiempo promedio de las completas | 109.36 s | 116.96 s |
+| Desviación estándar | 20.13 s | 32.88 s |
+| Percentil 95 | 131.75 s | 185.25 s |
+| Supera umbral o no completa | 25% | 40% |
+| Espera acumulada promedio | 568.41 s | 5975.93 s |
+| Bloqueos promedio | 2273.00 | 23903.50 |
+
+Los tiempos se promedian únicamente sobre las evacuaciones completas. Sin
+ascensor hubo dos repeticiones incompletas; estas se incluyen como fallos al
+calcular la probabilidad de completar y la proporción que supera el umbral.
+En esta muestra, el ascensor presenta mejores resultados en finalización,
+tiempo y congestión. La conclusión se limita a estas 20 repeticiones y a los
+parámetros del simulador; no constituye una garantía para hospitales reales.
 
 ## 8. Preguntas que podrían hacer
 
