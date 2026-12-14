@@ -76,6 +76,10 @@ las ramas configuradas y al abrir pull requests.
 - `src/test/java`: pruebas unitarias y de integración.
 - `docs/ARQUITECTURA_Y_METODOLOGIA.md`: explicación técnica, metodología,
   métricas, limitaciones y referencias.
+- `docs/PROTOCOLO_EXPERIMENTAL.md`: protocolo reproducible para comparar
+  escenarios e interpretar estadísticas.
+- `docs/GUIA_EXPOSICION.md`: explicación de los algoritmos y guía para la
+  demostración académica.
 
 ## Alcance académico
 
