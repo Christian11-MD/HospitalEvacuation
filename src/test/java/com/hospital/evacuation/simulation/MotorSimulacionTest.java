@@ -70,22 +70,18 @@ class MotorSimulacionTest {
         List<Ubicacion> zonasSeguras = List.of(new Ubicacion(2, 28, 8));
         Map<Integer, com.hospital.evacuation.algorithms.ResultadoRutaHospital> rutas =
                 new java.util.HashMap<>();
+        int personalMedicoTotal = (int) personas.stream()
+                .filter(p -> p.getTipo() == TipoPersona.PERSONAL_MEDICO)
+                .count();
 
         for (Persona persona : personas) {
             PerfilMovilidad perfil = persona.getPerfilMovilidad();
-            boolean tieneEquipoEscalera = perfil == PerfilMovilidad.SILLA_RUEDAS
-                    ? configuracion.cantidadSillasEvacuacion() > 0
-                    : perfil == PerfilMovilidad.CAMILLA
-                    && configuracion.cantidadEquiposCamilla() > 0;
-            boolean debeIrAZonaSegura = perfil.requiereAsistencia()
-                    && persona.getUbicacion().piso() == 2
-                    && !configuracion.ascensorHabilitado()
-                    && !tieneEquipoEscalera;
-            Set<TipoConexion> permitidas = perfil == PerfilMovilidad.AUTONOMO
-                    ? java.util.EnumSet.allOf(TipoConexion.class)
-                    : configuracion.ascensorHabilitado()
-                    ? java.util.EnumSet.of(TipoConexion.ASCENSOR_EVACUACION)
-                    : java.util.EnumSet.of(TipoConexion.ESCALERA);
+            boolean debeIrAZonaSegura =
+                    PoliticaRutasEvacuacion.debeIrAZonaSegura(
+                            persona, configuracion, personalMedicoTotal);
+            Set<TipoConexion> permitidas =
+                    PoliticaRutasEvacuacion.conexionesPermitidas(
+                            persona, configuracion, personalMedicoTotal);
             var ruta = planificador.buscarRutaMasCercana(
                     hospital, persona.getUbicacion(),
                     debeIrAZonaSegura ? zonasSeguras : salidas,
