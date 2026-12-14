@@ -66,12 +66,20 @@ O(w·n + w·m), además del costo de construir las asignaciones.
 
 ## 4. A* y sistemas complejos
 
-A* calcula rutas de costo bajo considerando el perfil de movilidad y las
-conexiones permitidas. Los agentes avanzan en pasos discretos, ocupan celdas,
-esperan cuando el siguiente espacio está ocupado y generan eventos de
-congestión. Cuando un bloqueo persiste, el motor intenta encontrar una ruta
-alternativa evitando temporalmente celdas ocupadas; después restaura el mapa
-original.
+A* calcula rutas de menor tiempo estimado considerando el perfil de
+movilidad, la velocidad individual y las conexiones permitidas. El costo de
+cada celda transitable se convierte a tiempo de desplazamiento mediante la
+velocidad de la persona; las conexiones utilizan su duración de tránsito
+configurada. Así, una ruta no se considera mejor solo por tener menos celdas:
+el planificador puede preferir una escalera de menor duración frente a un
+ascensor más lento, cuando el perfil de movilidad lo permite.
+
+El motor aplica el mismo costo de celda al avance de los agentes, manteniendo
+coherencia entre la estimación de A* y el movimiento simulado. Los agentes
+avanzan en pasos discretos, ocupan celdas, esperan cuando el siguiente espacio
+está ocupado y generan eventos de congestión. Cuando un bloqueo persiste, el
+motor intenta encontrar una ruta alternativa evitando temporalmente celdas
+ocupadas; después restaura el mapa original.
 
 La congestión es emergente: no se introduce como un resultado fijo, sino que
 surge de la interacción entre rutas, velocidades, tiempos de reacción,
