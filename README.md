@@ -51,7 +51,10 @@ ejecutar_consola.bat
   derivada para la población y el planificador Las Vegas.
 - Comparación del ascensor habilitado y deshabilitado con semillas pareadas.
 - Interfaz JavaFX con mapas de ambos pisos, animación de agentes, controles
-  de iniciar/pausar/continuar/reiniciar y métricas en vivo.
+  de iniciar/pausar/continuar/reiniciar, selector visual para habilitar o
+  deshabilitar el ascensor antes de cada ejecución y métricas en vivo.
+- Comparación experimental Monte Carlo de 20 repeticiones con semillas
+  pareadas para los escenarios con y sin ascensor.
 
 ## Pruebas
 
