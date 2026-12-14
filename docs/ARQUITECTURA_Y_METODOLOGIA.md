@@ -77,14 +77,31 @@ La congestión es emergente: no se introduce como un resultado fijo, sino que
 surge de la interacción entre rutas, velocidades, tiempos de reacción,
 capacidad de conexiones y ocupación de celdas.
 
+Cuando un agente alcanza el límite de avance hacia una celda ocupada, conserva
+su progreso de movimiento en el valor de llegada y espera allí. En cada
+intervalo posterior vuelve a comprobar si la celda se liberó. Así, no se le
+obliga a repetir el recorrido completo de una celda cada vez que encuentra
+una cola. El tiempo bloqueado se acumula mientras persiste la ocupación y
+activa la replanificación después del umbral configurado. Los bloqueos
+acumulados representan intentos de avance que encontraron una celda ocupada,
+no episodios únicos de congestión.
+
 ## 5. Experimentos Monte Carlo
 
 Cada repetición:
 - genera una población nueva con una semilla derivada de la semilla base;
 - calcula rutas para esa población;
+- crea un motor cuya planificación Las Vegas recibe la misma semilla de la
+  repetición, de modo que la población y el orden aleatorizado quedan
+  reproducibles desde la semilla base;
 - ejecuta el motor multiagente;
 - registra evacuados, personas en zona segura, pendientes, duración, espera y
   congestión.
+
+El hospital representa infraestructura y no almacena el estado de los agentes.
+La replanificación temporal bloquea celdas ocupadas solo durante el cálculo y
+las restaura en un bloque de finalización garantizada, por lo que las
+repeticiones reutilizan la misma geometría sin conservar obstáculos temporales.
 
 El tiempo promedio, desviación estándar, mínimo, máximo y percentil 95 se
 calculan sobre las evacuaciones completas. La probabilidad de completar se
