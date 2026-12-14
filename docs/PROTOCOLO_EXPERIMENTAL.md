@@ -72,6 +72,27 @@ no es el promedio Monte Carlo ni una garantía para otras poblaciones. Para
 conclusiones experimentales deben utilizarse las repeticiones y estadísticas
 definidas en este protocolo.
 
+## Resultados de la comparación de referencia
+
+La prueba automatizada de comparación ejecutó 20 repeticiones por escenario,
+con semilla base `20261213` y umbral de 120 s. En esa muestra, las 20
+repeticiones completaron en ambos escenarios.
+
+| Indicador | Ascensor habilitado | Ascensor deshabilitado |
+|---|---:|---:|
+| Evacuaciones completas | 20/20 | 20/20 |
+| Tiempo promedio | 93.65 s | 96.11 s |
+| Desviación estándar | 23.07 s | 31.34 s |
+| Percentil 95 | 134.00 s | 173.25 s |
+| Supera umbral de 120 s | 15.00% | 15.00% |
+| Espera acumulada promedio | 601.38 s | 624.40 s |
+| Bloqueos acumulados promedio | 2405.50 | 2497.60 |
+
+En esta muestra el ascensor habilitado presenta menor tiempo promedio y menor
+dispersión. Estos valores son resultados de una ejecución reproducible con
+20 semillas pareadas, no una garantía universal ni una validación de seguridad.
+Los bloqueos acumulados cuentan intentos bloqueados, no episodios únicos.
+
 ## Procedimiento recomendado
 
 1. Ejecutar las pruebas automatizadas con `mvn clean test`.
