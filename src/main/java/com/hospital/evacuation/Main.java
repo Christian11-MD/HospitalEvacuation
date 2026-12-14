@@ -762,9 +762,12 @@ public class Main {
                 configuracion, poblacion);
         var planLasVegas = gestorPlanificacion.planificarAsignacionesLasVegas(
                 poblacion, 20261213L);
-        System.out.printf("Plan Las Vegas: %s | asignaciones=%d | nodos=%d | semilla=%d%n",
-                planLasVegas.encontrada() ? "solución válida" : "sin solución con los recursos disponibles",
+        System.out.printf("Diagnóstico Las Vegas (asignación simultánea): %s | pacientes asignados=%d | solicitudes evaluadas=%d | semilla=%d%n",
+                planLasVegas.encontrada() ? "factible" : "no factible con los recursos actuales",
                 planLasVegas.asignaciones().size(), planLasVegas.nodosExplorados(), planLasVegas.semilla());
+        if (!planLasVegas.encontrada()) {
+            System.out.println("Nota: esto no impide la evacuación progresiva; durante la simulación los equipos y el personal se liberan y reutilizan tras cada traslado.");
+        }
 
         MotorSimulacion motor =
                 new MotorSimulacion(configuracion);
