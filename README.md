@@ -42,14 +42,19 @@ ejecutar_consola.bat
 - Cola de conexiones con capacidad limitada, prioridades clínicas y
   desempate mediante el orden aleatorizado de Las Vegas.
 - Sistema multiagente: movimiento, ocupación de celdas, espera, congestión y
-  replanificación ante bloqueos.
+  replanificación ante bloqueos. Los agentes conservan el progreso al esperar
+  una celda ocupada, evitando reiniciar el desplazamiento desde cero.
 - Reservas y liberación transaccional de recursos de asistencia.
-- Experimentos Monte Carlo reproducibles.
+- Experimentos Monte Carlo reproducibles: cada repetición usa una semilla
+  derivada para la población y el planificador Las Vegas.
 - Comparación del ascensor habilitado y deshabilitado con semillas pareadas.
 - Interfaz JavaFX con mapas de ambos pisos, animación de agentes, controles
   de iniciar/pausar/continuar/reiniciar y métricas en vivo.
 
 ## Pruebas
+
+La suite incluye pruebas de rutas multi-piso y reproducibilidad Monte Carlo,
+además de las pruebas unitarias de los componentes principales.
 
 Ejecuta la suite de pruebas:
 ```bash
