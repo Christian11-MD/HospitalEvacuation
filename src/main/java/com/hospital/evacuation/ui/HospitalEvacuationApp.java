@@ -290,6 +290,7 @@ public class HospitalEvacuationApp extends Application {
         generacionSimulacion++;
         cancelado.set(true);
         pausado.set(false);
+        if (renderizador != null) renderizador.detener();
     }
     public static void main(String[] args) { launch(args); }
 }
