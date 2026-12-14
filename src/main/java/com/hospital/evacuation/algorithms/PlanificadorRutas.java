@@ -80,6 +80,27 @@
                 List<Ubicacion> destinos,
                 PerfilMovilidad perfil,
                 Set<TipoConexion> conexionesPermitidas) {
+                return buscarRutaMasCercana(
+                        hospital, inicio, destinos, perfil, conexionesPermitidas, 1.0);
+        }
+
+        /**
+         * Busca la ruta de menor tiempo estimado para la velocidad del agente.
+         * El costo de cada celda se convierte a tiempo de desplazamiento y las
+         * conexiones utilizan su duración de tránsito real.
+         */
+        public ResultadoRutaHospital buscarRutaMasCercana(
+                Hospital hospital,
+                Ubicacion inicio,
+                List<Ubicacion> destinos,
+                PerfilMovilidad perfil,
+                Set<TipoConexion> conexionesPermitidas,
+                double velocidad) {
+
+                if (!Double.isFinite(velocidad) || velocidad <= 0) {
+                        throw new IllegalArgumentException(
+                                "La velocidad debe ser positiva y finita.");
+                }
 
                 validarParametros(
                         hospital,
@@ -99,7 +120,8 @@
                         construirHeuristica(
                                 hospital,
                                 destinosUnicos,
-                                permitidas
+                                permitidas,
+                                velocidad
                         );
 
                 Map<Ubicacion, Double> costos = new HashMap<>();
@@ -118,7 +140,8 @@
                                                         e.costo()
                                                                 + estimarCostoRestante(
                                                                         e.ubicacion(),
-                                                                        heuristica
+                                                                        heuristica,
+                                                                        velocidad
                                                                 )
                                         )
                                         .thenComparingDouble(
@@ -199,7 +222,7 @@
                                 piso.getCelda(
                                         nuevoX,
                                         nuevoY
-                                ).getCosto();
+                                ).getCosto() / velocidad;
 
                         double nuevoCosto =
                                 costoActual + costoMovimiento;
@@ -241,7 +264,7 @@
                         }
 
                         double nuevoCosto =
-                                costoActual + conexion.getCostoRuta();
+                                costoActual + conexion.getDuracionTransito();
 
                         relajar(
                                 siguiente,
@@ -380,7 +403,8 @@
         private Map<Ubicacion, Double> construirHeuristica(
                 Hospital hospital,
                 Set<Ubicacion> destinos,
-                Set<TipoConexion> permitidas) {
+                Set<TipoConexion> permitidas,
+                double velocidad) {
 
                 Map<Ubicacion, List<AristaAbstracta>> grafo =
                         new HashMap<>();
@@ -423,7 +447,7 @@
                         }
 
                         double distancia =
-                                distanciaManhattan(a, b);
+                                distanciaManhattan(a, b) / velocidad;
 
                         agregarAristaAbstracta(
                                 grafo,
@@ -448,14 +472,14 @@
                         grafo,
                         conexion.getOrigen(),
                         conexion.getDestino(),
-                        conexion.getCostoRuta()
+                        conexion.getDuracionTransito()
                 );
 
                 agregarAristaAbstracta(
                         grafo,
                         conexion.getDestino(),
                         conexion.getOrigen(),
-                        conexion.getCostoRuta()
+                        conexion.getDuracionTransito()
                 );
                 }
 
@@ -539,7 +563,8 @@
 
         private double estimarCostoRestante(
                 Ubicacion actual,
-                Map<Ubicacion, Double> heuristica) {
+                Map<Ubicacion, Double> heuristica,
+                double velocidad) {
 
                 double mejor = Double.POSITIVE_INFINITY;
 
@@ -553,7 +578,7 @@
                 }
 
                 double estimacion =
-                        distanciaManhattan(actual, punto)
+                        distanciaManhattan(actual, punto) / velocidad
                                 + entrada.getValue();
 
                 mejor = Math.min(mejor, estimacion);
