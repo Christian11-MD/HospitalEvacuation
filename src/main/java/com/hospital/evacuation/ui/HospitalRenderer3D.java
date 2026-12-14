@@ -76,6 +76,10 @@ final class HospitalRenderer3D {
         return subScene;
     }
 
+    void detener() {
+        animador.stop();
+    }
+
     void actualizar(FotogramaSimulacion frame) {
         if (frame == null) return;
         Set<Integer> presentes = new HashSet<>();
@@ -94,6 +98,14 @@ final class HospitalRenderer3D {
                 if (articulacion.inicializada && (articulacion.x != u.x()
                         || articulacion.z != u.y() || articulacion.piso != u.piso())) {
                     articulacion.ultimoMovimiento = System.nanoTime();
+                    if (articulacion.piso == u.piso()) {
+                        int dx = u.x() - articulacion.x;
+                        int dz = u.y() - articulacion.z;
+                        if (dx != 0 || dz != 0) {
+                            figura.setRotationAxis(Rotate.Y_AXIS);
+                            figura.setRotate(Math.toDegrees(Math.atan2(dx, dz)));
+                        }
+                    }
                 }
                 articulacion.x = u.x();
                 articulacion.z = u.y();
