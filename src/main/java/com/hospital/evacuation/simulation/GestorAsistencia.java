@@ -271,9 +271,10 @@ public class GestorAsistencia {
     }
 
     /**
-     * Calcula un plan global de recursos mediante búsqueda Las Vegas.
-     * Es una planificación previa: no bloquea recursos ni sustituye las
-     * reservas transaccionales que realiza el motor durante la simulación.
+     * Calcula turnos de atención mediante el planificador Las Vegas.
+     * Los recursos pueden reutilizarse en turnos diferentes. Este plan
+     * no bloquea recursos ni sustituye las reservas transaccionales que
+     * realiza el motor durante cada traslado.
      */
     public synchronized com.hospital.evacuation.algorithms.PlanificadorLasVegas.Resultado
     planificarAsignacionesLasVegas(List<Persona> pacientes, long semilla) {
