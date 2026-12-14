@@ -56,6 +56,9 @@ final class HospitalRendererEdificio {
         g.setFill(Color.web("#050b13", .7));
         g.fillRoundRect(110, baseY + 248, 900, 22, 10, 10);
 
+        // Cantos verticales de la losa: dan volumen al edificio abierto.
+        dibujarCantosLosa(g, piso, baseY);
+
         // Suelos en orden isométrico para evitar que una celda tape a otra.
         for (int suma = 0; suma <= piso.getAncho() + piso.getAlto(); suma++) {
             for (int x = 0; x < piso.getAncho(); x++) {
@@ -78,6 +81,23 @@ final class HospitalRendererEdificio {
         g.setFill(Color.web(acento));
         g.fillRoundRect(42, baseY + 10, 4, 27, 3, 3);
         texto(g, 56, baseY + 28, nombre, 10, "#f1f5f9", true);
+    }
+
+    private void dibujarCantosLosa(GraphicsContext g, Piso piso, double baseY) {
+        double[] b = punto(piso.getAncho() - 1, 0, baseY);
+        double[] c = punto(piso.getAncho() - 1, piso.getAlto() - 1, baseY);
+        double[] d = punto(0, piso.getAlto() - 1, baseY);
+        double grosor = 12;
+        g.setFill(Color.web("#26394d"));
+        g.fillPolygon(new double[]{b[0], c[0], c[0], b[0]},
+                new double[]{b[1], c[1], c[1] + grosor, b[1] + grosor}, 4);
+        g.setFill(Color.web("#1a2b3e"));
+        g.fillPolygon(new double[]{d[0], c[0], c[0], d[0]},
+                new double[]{d[1], c[1], c[1] + grosor, d[1] + grosor}, 4);
+        g.setStroke(Color.web("#526b7e"));
+        g.setLineWidth(1.2);
+        g.strokeLine(b[0], b[1] + grosor, c[0], c[1] + grosor);
+        g.strokeLine(d[0], d[1] + grosor, c[0], c[1] + grosor);
     }
 
     private void dibujarBaldosa(GraphicsContext g, double x, double y, Color color) {
