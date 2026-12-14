@@ -341,7 +341,7 @@
                         "Debe existir al menos un destino.");
                 }
 
-                if (conexionesPermitidas.contains(null)) {
+                if (conexionesPermitidas.stream().anyMatch(Objects::isNull)) {
                 throw new IllegalArgumentException(
                         "Las conexiones permitidas no pueden contener nulos.");
                 }
