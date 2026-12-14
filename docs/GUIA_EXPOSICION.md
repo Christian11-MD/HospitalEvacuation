@@ -141,7 +141,7 @@ colas y congestiones aparecen por esas interacciones.
 No. También hay que revisar cuántas repeticiones completan la evacuación,
 cuántas personas quedan pendientes y qué variabilidad presentan los tiempos.
 
-## 8. Limitaciones
+## 9. Limitaciones
 
 Los resultados dependen de la geometría y parámetros experimentales del
 modelo. No se han validado contra datos reales de un hospital ni incorporan
