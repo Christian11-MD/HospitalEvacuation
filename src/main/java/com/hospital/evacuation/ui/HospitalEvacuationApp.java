@@ -128,7 +128,8 @@ public class HospitalEvacuationApp extends Application {
                     ? EnumSet.of(TipoConexion.ASCENSOR_EVACUACION)
                     : EnumSet.of(TipoConexion.ESCALERA);
             ResultadoRutaHospital ruta = planificador.buscarRutaMasCercana(hospital,
-                    persona.getUbicacion(), destinoSeguro ? zonaSegura : salidas, perfil, permitidas);
+                    persona.getUbicacion(), destinoSeguro ? zonaSegura : salidas,
+                    perfil, permitidas, persona.getVelocidad());
             if (ruta.isEncontrada()) rutas.put(persona.getId(), ruta);
         }
         ultimoFotograma = null;
