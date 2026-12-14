@@ -18,6 +18,7 @@ import com.hospital.evacuation.model.TipoPersona;
 import com.hospital.evacuation.model.Ubicacion;
 
 import com.hospital.evacuation.simulation.ConfiguracionEscenario;
+import com.hospital.evacuation.simulation.PoliticaRutasEvacuacion;
 import com.hospital.evacuation.simulation.GeneradorPoblacion;
 import com.hospital.evacuation.simulation.MotorSimulacion;
 import com.hospital.evacuation.simulation.ResultadoSimulacion;
@@ -577,6 +578,9 @@ public class Main {
         int evacuacionesProgresivas = 0;
 
         int personasMostradas = 0;
+        int personalMedicoTotal = (int) poblacion.stream()
+                .filter(p -> p.getTipo() == TipoPersona.PERSONAL_MEDICO)
+                .count();
 
         for (Persona persona : poblacion) {
 
@@ -586,39 +590,17 @@ public class Main {
             boolean requiereAsistencia =
                     perfil.requiereAsistencia();
 
-            boolean tieneEquipoEscalera =
-                    perfil == PerfilMovilidad.SILLA_RUEDAS
-                            ? configuracion.cantidadSillasEvacuacion() > 0
-                            : perfil == PerfilMovilidad.CAMILLA
-                                    && configuracion.cantidadEquiposCamilla() > 0;
-
             boolean debeIrAZonaSegura =
-                    requiereAsistencia
-                            && persona.getUbicacion().piso() == 2
-                            && !configuracion.ascensorHabilitado()
-                            && !tieneEquipoEscalera;
+                    PoliticaRutasEvacuacion.debeIrAZonaSegura(
+                            persona, configuracion, personalMedicoTotal);
 
             List<Ubicacion> destinos = debeIrAZonaSegura
                     ? zonasSeguras
                     : salidas;
 
-            Set<TipoConexion> conexionesPermitidas;
-
-            if (perfil == PerfilMovilidad.AUTONOMO) {
-
-                conexionesPermitidas =
-                        EnumSet.allOf(TipoConexion.class);
-
-            } else if (configuracion.ascensorHabilitado()) {
-
-                conexionesPermitidas =
-                        EnumSet.of(TipoConexion.ASCENSOR_EVACUACION);
-
-            } else {
-
-                conexionesPermitidas =
-                        EnumSet.of(TipoConexion.ESCALERA);
-            }
+            Set<TipoConexion> conexionesPermitidas =
+                    PoliticaRutasEvacuacion.conexionesPermitidas(
+                            persona, configuracion, personalMedicoTotal);
 
             ResultadoRutaHospital resultado =
                     planificador.buscarRutaMasCercana(
