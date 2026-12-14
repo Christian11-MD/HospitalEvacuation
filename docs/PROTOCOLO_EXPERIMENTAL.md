@@ -11,6 +11,8 @@ hospital real.
 
 - Población: 60 agentes generados por semilla.
 - Infraestructura: dos pisos, dos escaleras, salidas y una zona segura interna.
+- A*: costo de desplazamiento según velocidad individual y duración de tránsito
+  de cada conexión.
 - Escenario A: ascensor de evacuación habilitado.
 - Escenario B: ascensor de evacuación deshabilitado.
 - Umbral experimental inicial: 120 segundos.
