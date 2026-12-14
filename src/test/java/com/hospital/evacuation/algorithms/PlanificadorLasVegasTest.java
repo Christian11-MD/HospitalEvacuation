@@ -21,7 +21,8 @@ class PlanificadorLasVegasTest {
         assertTrue(r.turnos() >= 2);
 
         for (int turno = 1; turno <= r.turnos(); turno++) {
-            var lote = r.asignaciones().stream().filter(a -> a.turno() == turno).toList();
+            final int numeroTurno = turno;
+            var lote = r.asignaciones().stream().filter(a -> a.turno() == numeroTurno).toList();
             assertTrue(lote.stream().filter(a -> a.equipo() == PlanificadorLasVegas.Equipo.SILLA_EVACUACION).count() <= 1);
             assertTrue(lote.stream().filter(a -> a.equipo() == PlanificadorLasVegas.Equipo.EQUIPO_CAMILLA).count() <= 1);
             var ids = lote.stream().flatMap(a -> a.personal().stream()).toList();
