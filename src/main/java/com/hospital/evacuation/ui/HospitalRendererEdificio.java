@@ -18,8 +18,8 @@ final class HospitalRendererEdificio {
     private static final double TW = 20;
     private static final double TH = 5.7;
     private static final double OX = 560;
-    private static final double PISO_ALTO_Y = 120;
-    private static final double PISO_BAJO_Y = 395;
+    private static final double PISO_ALTO_Y = 150;
+    private static final double PISO_BAJO_Y = 365;
     private static final double ALTURA_NIVEL = PISO_BAJO_Y - PISO_ALTO_Y;
     private static final double GROSOR_LOSA = 12;
 
@@ -212,6 +212,7 @@ final class HospitalRendererEdificio {
     }
 
     private void dibujarParedesHabitaciones(GraphicsContext g, Piso piso, double baseY) {
+        final double alturaMuro = 13;
         for (int x = 0; x < piso.getAncho(); x++) {
             for (int y = 0; y < piso.getAlto(); y++) {
                 if (piso.getCelda(x, y).getTipo() != TipoCelda.HABITACION) continue;
@@ -220,17 +221,58 @@ final class HospitalRendererEdificio {
                 boolean oeste = !esHabitacion(piso, x - 1, y);
                 boolean este = !esHabitacion(piso, x + 1, y);
                 boolean sur = !esHabitacion(piso, x, y + 1);
-                g.setStroke(Color.web("#526b7e"));
-                g.setLineWidth(2.3);
-                if (norte) g.strokeLine(p[0], p[1], p[0] + TW/2, p[1] + TH/2);
-                if (este) g.strokeLine(p[0] + TW/2, p[1] + TH/2, p[0], p[1] + TH);
-                if (sur) g.strokeLine(p[0], p[1] + TH, p[0] - TW/2, p[1] + TH/2);
-                if (oeste) g.strokeLine(p[0] - TW/2, p[1] + TH/2, p[0], p[1]);
-                g.setStroke(Color.web("#9bb2c3", .6));
-                g.setLineWidth(1);
-                if (norte) g.strokeLine(p[0], p[1] - 9, p[0] + TW/2, p[1] + TH/2 - 9);
-                if (oeste) g.strokeLine(p[0] - TW/2, p[1] + TH/2 - 9, p[0], p[1] - 9);
+
+                // Se deja una abertura en el lado que comunica cada habitación
+                // con el corredor. La abertura coincide con una celda transitable.
+                boolean puerta = y == 6 && (x == 5 || x == 14 || x == 24);
+                if (norte) dibujarMuro(g, p[0], p[1], p[0] + TW / 2, p[1] + TH / 2, alturaMuro);
+                if (este) dibujarMuro(g, p[0] + TW / 2, p[1] + TH / 2, p[0], p[1] + TH, alturaMuro);
+                if (sur && !puerta) dibujarMuro(g, p[0], p[1] + TH, p[0] - TW / 2, p[1] + TH / 2, alturaMuro);
+                if (oeste) dibujarMuro(g, p[0] - TW / 2, p[1] + TH / 2, p[0], p[1], alturaMuro);
             }
+        }
+        dibujarPuertasHabitaciones(g, piso, baseY);
+        dibujarRotulosHabitaciones(g, piso, baseY);
+    }
+
+    private void dibujarMuro(GraphicsContext g, double x1, double y1,
+                             double x2, double y2, double altura) {
+        double[] xs = {x1, x2, x2, x1};
+        double[] ys = {y1, y2, y2 - altura, y1 - altura};
+        g.setFill(Color.web("#60798b"));
+        g.fillPolygon(xs, ys, 4);
+        g.setStroke(Color.web("#b4c5d0", .9));
+        g.setLineWidth(1.25);
+        g.strokeLine(x1, y1 - altura, x2, y2 - altura);
+        g.setStroke(Color.web("#354d60"));
+        g.setLineWidth(1.1);
+        g.strokeLine(x1, y1, x2, y2);
+    }
+
+    private void dibujarPuertasHabitaciones(GraphicsContext g, Piso piso, double baseY) {
+        int[] puertas = {5, 14, 24};
+        for (int x : puertas) {
+            if (!esHabitacion(piso, x, 6)) continue;
+            double[] p = punto(x, 6, baseY);
+            double x1 = p[0], y1 = p[1] + TH;
+            double x2 = p[0] - TW / 2, y2 = p[1] + TH / 2;
+            g.setStroke(Color.web("#d7a66b"));
+            g.setLineWidth(2.2);
+            g.strokeLine(x1, y1 - 1, x1, y1 - 12);
+            g.strokeLine(x2, y2 - 1, x2, y2 - 12);
+            g.setStroke(Color.web("#f1c98d"));
+            g.setLineWidth(1.6);
+            g.strokeLine(x1, y1 - 11, x1 - 5, y1 - 7);
+        }
+    }
+
+    private void dibujarRotulosHabitaciones(GraphicsContext g, Piso piso, double baseY) {
+        int[][] centros = {{4, 4}, {13, 4}, {23, 4}};
+        for (int i = 0; i < centros.length; i++) {
+            int x = centros[i][0], y = centros[i][1];
+            if (!esHabitacion(piso, x, y)) continue;
+            double[] p = punto(x, y, baseY);
+            texto(g, p[0], p[1] - 13, "HAB. " + (i + 1), 6.5, "#40596b", true, true);
         }
     }
 
@@ -240,13 +282,27 @@ final class HospitalRendererEdificio {
     }
 
     private void dibujarMobiliario(GraphicsContext g, Piso piso, double baseY) {
-        for (int x = 0; x < piso.getAncho(); x++) {
-            for (int y = 0; y < piso.getAlto(); y++) {
-                if (piso.getCelda(x, y).getTipo() == TipoCelda.HABITACION
-                        && (x == 3 || x == 5 || x == 12 || x == 14 || x == 22 || x == 24)
-                        && (y == 4 || y == 5)) dibujarCama(g, x, y, baseY);
+        // Dos camas por habitación, colocadas dentro de las zonas transitables
+        // para que el mobiliario no tape las puertas ni el corredor principal.
+        int[][] camas = {{3, 4}, {6, 5}, {12, 4}, {15, 5}, {22, 4}, {25, 5}};
+        for (int[] cama : camas) {
+            if (esHabitacion(piso, cama[0], cama[1])) {
+                dibujarCama(g, cama[0], cama[1], baseY);
             }
         }
+
+        // Armario y mesa auxiliar para dar escala y lectura de habitación.
+        int[][] muebles = {{2, 3}, {11, 3}, {21, 3}};
+        for (int[] mueble : muebles) {
+            if (!esHabitacion(piso, mueble[0], mueble[1])) continue;
+            double[] p = punto(mueble[0], mueble[1], baseY);
+            g.setFill(Color.web("#9b795b"));
+            g.fillRoundRect(p[0] - 5, p[1] - 3, 10, 6, 2, 2);
+            g.setStroke(Color.web("#ead1ae"));
+            g.setLineWidth(.8);
+            g.strokeRoundRect(p[0] - 5, p[1] - 3, 10, 6, 2, 2);
+        }
+
         if (piso.getNumero() == 1) {
             double[] p = punto(14, 14, baseY);
             g.setFill(Color.web("#526d82"));
