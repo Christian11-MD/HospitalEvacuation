@@ -102,6 +102,10 @@ las repeticiones.
 6. Mostrar las métricas finales y los puntos con más bloqueos.
 7. Ejecutar la comparación Monte Carlo de 20 repeticiones y explicar por qué
    se necesitan múltiples experimentos para estudiar la variabilidad.
+8. Revisar la ventana de gráficos comparativos: tiempo promedio, probabilidad
+   de completar, espera acumulada y bloqueos. Aclarar que los tiempos se
+   calculan solo con evacuaciones completas, mientras que la probabilidad de
+   completar considera las 20 repeticiones.
 
 ## 6. Resultado del escenario base
 
