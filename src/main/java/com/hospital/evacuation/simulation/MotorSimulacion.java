@@ -49,13 +49,24 @@ public class MotorSimulacion {
         }
     }
 
+    private static final long SEMILLA_LAS_VEGAS_PREDETERMINADA = 20261213L;
+
     private final ConfiguracionEscenario configuracion;
+    private final long semillaLasVegas;
 
     public MotorSimulacion() {
-        this(ConfiguracionEscenario.predeterminada());
+        this(ConfiguracionEscenario.predeterminada(),
+                SEMILLA_LAS_VEGAS_PREDETERMINADA);
     }
 
     public MotorSimulacion(ConfiguracionEscenario configuracion) {
+        this(configuracion, SEMILLA_LAS_VEGAS_PREDETERMINADA);
+    }
+
+    /**
+     * Permite que cada repetición experimental use una semilla reproducible.
+     */
+    public MotorSimulacion(ConfiguracionEscenario configuracion, long semillaLasVegas) {
 
         if (configuracion == null) {
             throw new IllegalArgumentException(
@@ -63,6 +74,7 @@ public class MotorSimulacion {
         }
 
         this.configuracion = configuracion;
+        this.semillaLasVegas = semillaLasVegas;
     }
 
     public ResultadoSimulacion simular(
@@ -103,7 +115,7 @@ public class MotorSimulacion {
         // Planificación Las Vegas: genera turnos válidos reutilizando recursos.
         // Su orden guía la cola de traslados asistidos sin anular la prioridad clínica.
         var planAsistencia = gestorAsistencia.planificarAsignacionesLasVegas(
-                poblacion, 20261213L);
+                poblacion, semillaLasVegas);
         Map<Integer, Integer> ordenLasVegas = new HashMap<>();
         if (planAsistencia.encontrada()) {
             int posicion = 0;
@@ -477,7 +489,10 @@ public class MotorSimulacion {
                         }
                     }
 
-                    agente.progresoMovimiento = 0;
+                    // Ya alcanzó el límite de la celda. Conserva el progreso
+                    // mientras espera: al liberarse el espacio puede avanzar
+                    // en el siguiente intervalo, sin recorrer la celda otra vez.
+                    agente.progresoMovimiento = 1.0;
 
                     continue;
                 }
