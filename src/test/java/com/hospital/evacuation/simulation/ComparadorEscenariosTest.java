@@ -27,6 +27,8 @@ class ComparadorEscenariosTest {
             var resultado = comparacion.resultado();
             assertEquals(20, resultado.repeticiones());
             assertEquals(20, resultado.resultados().size());
+            assertEquals(20, resultado.experimentosCompletados(),
+                    "Las 20 repeticiones deben completar en ambos escenarios.");
             assertTrue(Double.isFinite(resultado.probabilidadCompletar()));
             assertTrue(resultado.probabilidadCompletar() >= 0.0
                     && resultado.probabilidadCompletar() <= 100.0);
