@@ -1,37 +1,79 @@
 # HospitalEvacuation
 
-Simulador académico multiagente de evacuación hospitalaria con Java 21, Maven y JavaFX.
+Simulador académico multiagente de evacuación hospitalaria desarrollado con
+**Java 21, Maven, JavaFX y JUnit 5**.
+
+## Requisitos
+
+- JDK 21.
+- Maven 3.9 o posterior.
+- Windows, Linux o macOS (JavaFX debe disponer de un entorno gráfico para abrir
+  la interfaz).
+
+Comprueba la instalación:
+```bash
+java -version
+mvn -version
+```
 
 ## Ejecutar
 
-En Windows, abre una terminal en la carpeta del proyecto y ejecuta:
-
+En Windows, desde la carpeta del proyecto:
 ```bat
 ejecutar.bat
 ```
 
-También puedes ejecutar `mvn javafx:run`. El script no ejecuta `clean` en cada inicio para evitar bloqueos de Windows sobre archivos de `target`.
+También puedes iniciar la interfaz directamente:
+```bash
+mvn javafx:run
+```
 
-## Interfaz visual
+Para ejecutar el modo de consola:
+```bat
+ejecutar_consola.bat
+```
 
-- Dos mapas sincronizados (uno por piso).
-- 60 agentes identificados por tipo de persona.
-- Movimiento calculado por el motor multiagente existente.
-- Controles para iniciar, pausar, continuar y reiniciar.
-- Indicadores en vivo de evacuados, personas en zona segura, pendientes, tiempo simulado, movimientos y congestiones.
-- Comparación de escenarios con y sin ascensor de evacuación.
+## Funcionalidades
 
-## Algoritmos y modelo
-
-- A* para planificación de rutas.
-- Planificación aleatorizada Las Vegas para comprobar asignaciones simultáneas completas; durante la simulación, los recursos se reservan y liberan dinámicamente.
-- Monte Carlo para experimentación y comparación de escenarios.
-- Sistema multiagente con ocupación de celdas, espera, congestión, replanificación y conexiones entre pisos.
+- Hospital simulado con dos pisos y 60 agentes.
+- Rutas calculadas mediante A* según perfil de movilidad.
+- Planificador Las Vegas que distribuye pacientes asistidos en turnos
+  factibles y reutiliza los equipos y el personal entre turnos.
+- Cola de conexiones con capacidad limitada, prioridades clínicas y
+  desempate mediante el orden aleatorizado de Las Vegas.
+- Sistema multiagente: movimiento, ocupación de celdas, espera, congestión y
+  replanificación ante bloqueos.
+- Reservas y liberación transaccional de recursos de asistencia.
+- Experimentos Monte Carlo reproducibles.
+- Comparación del ascensor habilitado y deshabilitado con semillas pareadas.
+- Interfaz JavaFX con mapas de ambos pisos, animación de agentes, controles
+  de iniciar/pausar/continuar/reiniciar y métricas en vivo.
 
 ## Pruebas
 
-```bat
+Ejecuta la suite de pruebas:
+```bash
 mvn clean test
 ```
 
-Este proyecto es un simulador académico y no sustituye un estudio certificado de seguridad y evacuación hospitalaria.
+GitHub Actions ejecuta las pruebas automáticamente al publicar cambios en
+las ramas configuradas y al abrir pull requests.
+
+## Estructura
+
+- `src/main/java/com/hospital/evacuation/algorithms`: A*, planificación de
+  rutas y algoritmo Las Vegas.
+- `src/main/java/com/hospital/evacuation/model`: hospital, pisos, celdas,
+  conexiones y agentes.
+- `src/main/java/com/hospital/evacuation/simulation`: motor multiagente,
+  recursos, Monte Carlo y comparación de escenarios.
+- `src/main/java/com/hospital/evacuation/ui`: interfaz JavaFX.
+- `src/test/java`: pruebas unitarias y de integración.
+- `docs/ARQUITECTURA_Y_METODOLOGIA.md`: explicación técnica, metodología,
+  métricas, limitaciones y referencias.
+
+## Alcance académico
+
+Este programa es un simulador experimental. No es un sistema certificado de
+seguridad, no sustituye planes oficiales ni debe utilizarse para tomar
+decisiones de evacuación en un hospital real.
