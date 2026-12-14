@@ -50,11 +50,14 @@ ejecutar_consola.bat
 - Experimentos Monte Carlo reproducibles: cada repetición usa una semilla
   derivada para la población y el planificador Las Vegas.
 - Comparación del ascensor habilitado y deshabilitado con semillas pareadas.
-- Interfaz JavaFX con mapas de ambos pisos, animación de agentes, controles
-  de iniciar/pausar/continuar/reiniciar, selector visual para habilitar o
-  deshabilitar el ascensor antes de cada ejecución y métricas en vivo.
-- Comparación experimental Monte Carlo de 20 repeticiones con semillas
-  pareadas para los escenarios con y sin ascensor.
+- Interfaz JavaFX con maqueta arquitectónica 3D de dos pisos, paredes abiertas,
+  mobiliario, escaleras, hueco de ascensor, iluminación y cámara orbital.
+- Agentes 3D diferenciados por perfil; el movimiento del motor actualiza su
+  posición y orientación, y una animación de extremidades acompaña los pasos.
+- Controles para iniciar, pausar, continuar y reiniciar; selector para activar
+  o desactivar el ascensor; métricas en vivo y registro de ejecución.
+- Comparación Monte Carlo reproducible de 20 repeticiones por escenario,
+  con semillas pareadas y gráficos de tiempo, finalización, espera y bloqueos.
 
 ## Pruebas
 
