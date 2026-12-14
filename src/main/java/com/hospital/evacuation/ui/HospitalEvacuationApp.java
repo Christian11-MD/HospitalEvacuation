@@ -36,7 +36,9 @@ public class HospitalEvacuationApp extends Application {
     private final Button pausar = new Button("Ⅱ Pausar");
     private final Button reiniciar = new Button("↻ Reiniciar");
     private final Button comparar = new Button("⇄ Comparar escenarios (20)");
+    private final CheckBox ascensorHabilitado = new CheckBox("Ascensor de evacuación habilitado");
 
+    private ConfiguracionEscenario configuracionActual = ConfiguracionEscenario.predeterminada();
     private Hospital hospital;
     private List<Persona> poblacion;
     private Map<Integer, ResultadoRutaHospital> rutas;
@@ -58,9 +60,20 @@ public class HospitalEvacuationApp extends Application {
         pausar.setOnAction(e -> alternarPausa());
         reiniciar.setOnAction(e -> reiniciarSimulacion());
         comparar.setOnAction(e -> compararEscenarios());
+        ascensorHabilitado.setSelected(true);
+        ascensorHabilitado.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
+        ascensorHabilitado.setOnAction(e -> {
+            if (ejecutando) return;
+            prepararEscenario();
+            ultimoFotograma = fotogramaInicial();
+            renderizar(ultimoFotograma);
+            consola.appendText("\\nConfiguración visual: ascensor "
+                    + (ascensorHabilitado.isSelected() ? "habilitado." : "deshabilitado.")
+                    + " Se regeneraron las rutas para el escenario seleccionado.\\n");
+        });
         pausar.setDisable(true);
 
-        HBox acciones = new HBox(9, iniciar, pausar, reiniciar, comparar);
+        HBox acciones = new HBox(12, iniciar, pausar, reiniciar, comparar, ascensorHabilitado);
         acciones.setAlignment(Pos.CENTER_LEFT);
         estado.setStyle("-fx-text-fill: #93c5fd; -fx-font-weight: bold;");
         metricas.setStyle("-fx-text-fill: #e2e8f0; -fx-font-size: 13px;");
@@ -107,7 +120,10 @@ public class HospitalEvacuationApp extends Application {
     }
 
     private void prepararEscenario() {
-        ConfiguracionEscenario config = ConfiguracionEscenario.predeterminada();
+        ConfiguracionEscenario config = ascensorHabilitado.isSelected()
+                ? ConfiguracionEscenario.predeterminada()
+                : ConfiguracionEscenario.sinAscensor();
+        configuracionActual = config;
         hospital = Main.crearHospitalParaEscenario(config);
         poblacion = new ArrayList<>(new GeneradorPoblacion().generar(hospital));
         rutas = new HashMap<>();
@@ -146,11 +162,15 @@ public class HospitalEvacuationApp extends Application {
         final long generacion = ++generacionSimulacion;
         cancelado.set(false); pausado.set(false); pausaActiva = false; ejecutando = true;
         iniciar.setDisable(true); pausar.setDisable(false); comparar.setDisable(true);
+        ascensorHabilitado.setDisable(true);
+        consola.appendText("Escenario visual: ascensor "
+                + (configuracionActual.ascensorHabilitado() ? "habilitado." : "deshabilitado.")
+                + "\\n");
         iniciar.setText("▶ Ejecutando..."); pausar.setText("Ⅱ Pausar");
         estado.setText("Evacuación en curso · los agentes se mueven según el motor de simulación");
         Task<ResultadoSimulacion> tarea = new Task<>() {
             @Override protected ResultadoSimulacion call() {
-                return new MotorSimulacion(ConfiguracionEscenario.predeterminada()).simular(
+                return new MotorSimulacion(configuracionActual).simular(
                         hospital, poblacion, rutas, false,
                         frame -> Platform.runLater(() -> {
                             if (generacion != generacionSimulacion) return;
@@ -187,6 +207,7 @@ public class HospitalEvacuationApp extends Application {
         ejecutando = false;
         iniciar.setDisable(false); iniciar.setText("▶ Iniciar evacuación");
         pausar.setDisable(true); pausar.setText("Ⅱ Pausar"); comparar.setDisable(false);
+        ascensorHabilitado.setDisable(false);
         prepararEscenario(); ultimoFotograma = fotogramaInicial(); renderizar(ultimoFotograma);
         consola.appendText("\nEscenario reiniciado. Se restauraron las 60 posiciones iniciales.\n");
     }
@@ -195,6 +216,7 @@ public class HospitalEvacuationApp extends Application {
         ejecutando = false; pausaActiva = false; pausado.set(false);
         iniciar.setDisable(false); iniciar.setText("▶ Iniciar de nuevo");
         pausar.setDisable(true); comparar.setDisable(false);
+        ascensorHabilitado.setDisable(false);
         if (resultado != null) {
             metricas.setText(String.format("Evacuados: %d  |  Zona segura: %d  |  Pendientes: %d  |  Tiempo: %.1f s  |  Movimientos: %d  |  Bloqueos acumulados: %d",
                     resultado.personasEvacuadas(), resultado.personasEnZonaSegura(),
@@ -271,6 +293,7 @@ public class HospitalEvacuationApp extends Application {
     private void compararEscenarios() {
         if (ejecutando) return;
         iniciar.setDisable(true); comparar.setDisable(true);
+        ascensorHabilitado.setDisable(true);
         consola.appendText("\nComparando ascensor habilitado frente a deshabilitado (20 repeticiones)...\n");
         Task<List<ComparadorEscenarios.Comparacion>> task = new Task<>() {
             @Override protected List<ComparadorEscenarios.Comparacion> call() {
@@ -295,9 +318,9 @@ public class HospitalEvacuationApp extends Application {
                         r.promedioPendientes(), r.promedioTiempoEspera(),
                         r.promedioCongestiones()));
             }
-            iniciar.setDisable(false); comparar.setDisable(false);
+            iniciar.setDisable(false); comparar.setDisable(false); ascensorHabilitado.setDisable(false);
         });
-        task.setOnFailed(e -> { consola.appendText("Error: " + task.getException() + "\n"); iniciar.setDisable(false); comparar.setDisable(false); });
+        task.setOnFailed(e -> { consola.appendText("Error: " + task.getException() + "\n"); iniciar.setDisable(false); comparar.setDisable(false); ascensorHabilitado.setDisable(false); });
         Thread t = new Thread(task, "comparacion-escenarios"); t.setDaemon(true); t.start();
     }
 
