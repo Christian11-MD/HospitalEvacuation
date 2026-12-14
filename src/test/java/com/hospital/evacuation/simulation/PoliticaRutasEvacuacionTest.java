@@ -19,7 +19,7 @@ class PoliticaRutasEvacuacionTest {
     }
 
     @Test
-    void personaAsistidaPuedeUsarAscensorYEstructuraDeEscalerasConRecursos() {
+    void sillaDeRuedasSoloPuedeUsarAscensorAunqueHayaRecursos() {
         var config = ConfiguracionEscenario.predeterminada();
         var paciente = persona(1, PerfilMovilidad.SILLA_RUEDAS, 2);
 
@@ -27,8 +27,19 @@ class PoliticaRutasEvacuacionTest {
                 PoliticaRutasEvacuacion.conexionesPermitidas(paciente, config, 12);
 
         assertTrue(permitidas.contains(TipoConexion.ASCENSOR_EVACUACION));
-        assertTrue(permitidas.contains(TipoConexion.ESCALERA));
+        assertFalse(permitidas.contains(TipoConexion.ESCALERA));
         assertFalse(PoliticaRutasEvacuacion.debeIrAZonaSegura(paciente, config, 12));
+    }
+
+    @Test
+    void sillaDeRuedasSinAscensorNoDebeSerEnviadaPorEscaleras() {
+        var config = ConfiguracionEscenario.sinAscensor();
+        var paciente = persona(5, PerfilMovilidad.SILLA_RUEDAS, 2);
+
+        assertTrue(PoliticaRutasEvacuacion.conexionesPermitidas(
+                paciente, config, 12).isEmpty());
+        assertTrue(PoliticaRutasEvacuacion.debeIrAZonaSegura(
+                paciente, config, 12));
     }
 
     @Test
