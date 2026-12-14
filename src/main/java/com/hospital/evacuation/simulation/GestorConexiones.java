@@ -97,6 +97,7 @@ public class GestorConexiones {
 
     private final ConfiguracionEscenario configuracion;
     private final GestorAsistencia gestorAsistencia;
+    private final Map<Integer, Integer> ordenLasVegas;
 
     private final List<Solicitud> solicitudes = new ArrayList<>();
 
@@ -110,14 +111,22 @@ public class GestorConexiones {
     public GestorConexiones(
             ConfiguracionEscenario configuracion,
             GestorAsistencia gestorAsistencia) {
+        this(configuracion, gestorAsistencia, Map.of());
+    }
 
-        if (configuracion == null || gestorAsistencia == null) {
+    public GestorConexiones(
+            ConfiguracionEscenario configuracion,
+            GestorAsistencia gestorAsistencia,
+            Map<Integer, Integer> ordenLasVegas) {
+
+        if (configuracion == null || gestorAsistencia == null || ordenLasVegas == null) {
             throw new IllegalArgumentException(
-                    "La configuración y el gestor de asistencia son obligatorios.");
+                    "La configuración, el gestor de asistencia y el orden son obligatorios.");
         }
 
         this.configuracion = configuracion;
         this.gestorAsistencia = gestorAsistencia;
+        this.ordenLasVegas = Map.copyOf(ordenLasVegas);
     }
 
     public synchronized boolean solicitarPaso(
@@ -235,9 +244,11 @@ public class GestorConexiones {
 
         solicitudes.sort(
                 Comparator
-                        .comparingInt(
-                                (Solicitud s) ->
-                                        calcularPrioridad(s.persona()))
+                        .comparingInt((Solicitud s) -> calcularPrioridad(s.persona()))
+                        // La prioridad clínica prevalece; Las Vegas desempata
+                        // dentro del mismo nivel de prioridad.
+                        .thenComparingInt(s -> ordenLasVegas.getOrDefault(
+                                s.persona().getId(), Integer.MAX_VALUE))
                         .thenComparingLong(Solicitud::orden)
         );
 
