@@ -89,7 +89,7 @@ class MotorSimulacionTest {
             var ruta = planificador.buscarRutaMasCercana(
                     hospital, persona.getUbicacion(),
                     debeIrAZonaSegura ? zonasSeguras : salidas,
-                    perfil, permitidas);
+                    perfil, permitidas, persona.getVelocidad());
             if (ruta.isEncontrada()) rutas.put(persona.getId(), ruta);
         }
 
