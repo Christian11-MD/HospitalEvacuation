@@ -100,7 +100,15 @@ las repeticiones.
 7. Explicar por qué se necesitan varias repeticiones Monte Carlo y no basta
    con una sola corrida.
 
-## 6. Preguntas que podrían hacer
+## 6. Resultado de la prueba de regresión
+
+Con la población predeterminada y la misma semilla, la prueba automatizada
+registró 134.75 s antes de la política de rutas con recursos y 74.50 s después.
+La reducción es de aproximadamente 44.7%. Explica que se trata de una
+comparación determinista de una semilla concreta; los promedios y la
+variabilidad se deben presentar con los experimentos Monte Carlo.
+
+## 7. Preguntas que podrían hacer
 
 **¿Por qué usar A*?**  
 Porque permite buscar rutas de costo bajo usando el costo recorrido y una
