@@ -100,8 +100,20 @@ public class MotorSimulacion {
         GestorAsistencia gestorAsistencia =
                 new GestorAsistencia(configuracion, poblacion);
 
+        // Planificación Las Vegas: genera turnos válidos reutilizando recursos.
+        // Su orden guía la cola de traslados asistidos sin anular la prioridad clínica.
+        var planAsistencia = gestorAsistencia.planificarAsignacionesLasVegas(
+                poblacion, 20261213L);
+        Map<Integer, Integer> ordenLasVegas = new HashMap<>();
+        if (planAsistencia.encontrada()) {
+            int posicion = 0;
+            for (var asignacion : planAsistencia.asignaciones()) {
+                ordenLasVegas.put(asignacion.idPaciente(), posicion++);
+            }
+        }
+
         GestorConexiones gestorConexiones =
-                new GestorConexiones(configuracion, gestorAsistencia);
+                new GestorConexiones(configuracion, gestorAsistencia, ordenLasVegas);
 
         List<Agente> agentes = new ArrayList<>();
 
