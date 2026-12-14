@@ -380,7 +380,8 @@ public class MotorSimulacion {
                     finalizarAgente(
                             agente,
                             ocupacion,
-                            hospital);
+                            hospital,
+                            tiempo);
 
                     continue;
                 }
@@ -527,7 +528,8 @@ public class MotorSimulacion {
                     finalizarAgente(
                             agente,
                             ocupacion,
-                            hospital);
+                            hospital,
+                            tiempo);
                 }
             }
             publicarFotograma(observador, poblacion, tiempo, movimientos, eventosCongestion);
