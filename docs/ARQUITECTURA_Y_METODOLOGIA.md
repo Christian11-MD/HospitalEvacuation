@@ -75,7 +75,11 @@ el planificador puede preferir una escalera de menor duración frente a un
 ascensor más lento, cuando el perfil de movilidad lo permite.
 
 El motor aplica el mismo costo de celda al avance de los agentes, manteniendo
-coherencia entre la estimación de A* y el movimiento simulado. Los agentes
+coherencia entre la estimación de A* y el movimiento simulado. Las personas
+asistidas pueden utilizar escaleras cuando existen el equipo compatible y el
+personal médico requerido; si el ascensor está habilitado también se evalúa
+esa alternativa. Si no existe ninguna conexión compatible para una persona
+asistida del segundo piso, se dirige a la zona segura interna. Los agentes
 avanzan en pasos discretos, ocupan celdas, esperan cuando el siguiente espacio
 está ocupado y generan eventos de congestión. Cuando un bloqueo persiste, el
 motor intenta encontrar una ruta alternativa evitando temporalmente celdas
