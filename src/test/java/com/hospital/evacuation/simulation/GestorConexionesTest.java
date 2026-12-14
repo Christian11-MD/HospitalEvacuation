@@ -47,6 +47,14 @@ class GestorConexionesTest {
         assertEquals(List.of(1), gestor.getPersonasEnEspera());
         assertEquals(1, asistencia.getAsignacionesActivas());
         assertEquals(1, gestor.getCantidadEnTransito());
+
+        // Al terminar el primer traslado se libera el recurso y se admite al siguiente.
+        var siguiente = gestor.actualizarConEventos(2.0);
+        assertEquals(1, siguiente.completados().size());
+        assertEquals(2, siguiente.completados().get(0).persona().getId());
+        assertEquals(1, siguiente.iniciados().size());
+        assertEquals(1, siguiente.iniciados().get(0).persona().getId());
+        assertEquals(1, asistencia.getAsignacionesActivas());
     }
 
     @Test
