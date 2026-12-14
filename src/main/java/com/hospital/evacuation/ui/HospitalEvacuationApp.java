@@ -12,6 +12,10 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
@@ -280,10 +284,57 @@ public class HospitalEvacuationApp extends Application {
                         r.promedioPendientes(), r.promedioTiempoEspera(),
                         r.promedioCongestiones()));
             }
+            mostrarGraficosComparacion(task.getValue());
             iniciar.setDisable(false); comparar.setDisable(false); ascensorHabilitado.setDisable(false);
         });
         task.setOnFailed(e -> { consola.appendText("Error: " + task.getException() + "\n"); iniciar.setDisable(false); comparar.setDisable(false); ascensorHabilitado.setDisable(false); });
         Thread t = new Thread(task, "comparacion-escenarios"); t.setDaemon(true); t.start();
+    }
+
+    private void mostrarGraficosComparacion(List<ComparadorEscenarios.Comparacion> comparaciones) {
+        if (comparaciones == null || comparaciones.size() < 2) return;
+        ComparadorEscenarios.Comparacion con = comparaciones.stream()
+                .filter(c -> c.escenario().ascensorHabilitado()).findFirst().orElse(null);
+        ComparadorEscenarios.Comparacion sin = comparaciones.stream()
+                .filter(c -> !c.escenario().ascensorHabilitado()).findFirst().orElse(null);
+        if (con == null || sin == null) return;
+
+        ResultadoMonteCarlo a = con.resultado();
+        ResultadoMonteCarlo b = sin.resultado();
+        VBox contenido = new VBox(14,
+                crearGrafico("Tiempo promedio de evacuaciones completas (s)",
+                        a.tiempoPromedio(), b.tiempoPromedio()),
+                crearGrafico("Probabilidad de completar (%)",
+                        a.probabilidadCompletar(), b.probabilidadCompletar()),
+                crearGrafico("Espera acumulada promedio (s)",
+                        a.promedioTiempoEspera(), b.promedioTiempoEspera()),
+                crearGrafico("Intentos de avance bloqueados promedio",
+                        a.promedioCongestiones(), b.promedioCongestiones()));
+        contenido.setPadding(new Insets(16));
+        ScrollPane scroll = new ScrollPane(contenido);
+        scroll.setFitToWidth(true);
+        Stage ventana = new Stage();
+        ventana.setTitle("Análisis experimental · Comparación Monte Carlo");
+        ventana.setScene(new Scene(scroll, 920, 820));
+        ventana.show();
+    }
+
+    private BarChart<String, Number> crearGrafico(String titulo, double conAscensor,
+                                                   double sinAscensor) {
+        CategoryAxis ejeX = new CategoryAxis();
+        ejeX.setLabel("Configuración");
+        NumberAxis ejeY = new NumberAxis();
+        ejeY.setLabel("Valor");
+        BarChart<String, Number> grafico = new BarChart<>(ejeX, ejeY);
+        grafico.setTitle(titulo);
+        grafico.setLegendVisible(false);
+        grafico.setAnimated(false);
+        XYChart.Series<String, Number> serie = new XYChart.Series<>();
+        serie.getData().add(new XYChart.Data<>("Con ascensor", conAscensor));
+        serie.getData().add(new XYChart.Data<>("Sin ascensor", sinAscensor));
+        grafico.getData().add(serie);
+        grafico.setPrefHeight(260);
+        return grafico;
     }
 
     @Override public void stop() {
