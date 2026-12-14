@@ -200,7 +200,8 @@ public class SimuladorMonteCarlo {
                             persona.getUbicacion(),
                             destinos,
                             perfil,
-                            conexionesPermitidas
+                            conexionesPermitidas,
+                            persona.getVelocidad()
                     );
 
             if (resultado.isEncontrada()) {
