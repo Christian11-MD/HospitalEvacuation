@@ -43,6 +43,18 @@ class PoliticaRutasEvacuacionTest {
     }
 
     @Test
+    void pacienteEnCamillaPuedeUsarEscalerasConEquipoYPersonal() {
+        var config = ConfiguracionEscenario.predeterminada();
+        var paciente = persona(6, PerfilMovilidad.CAMILLA, 2);
+
+        Set<TipoConexion> permitidas =
+                PoliticaRutasEvacuacion.conexionesPermitidas(paciente, config, 12);
+
+        assertTrue(permitidas.contains(TipoConexion.ASCENSOR_EVACUACION));
+        assertTrue(permitidas.contains(TipoConexion.ESCALERA));
+    }
+
+    @Test
     void noPermiteEscalerasSiFaltaEquipoOPersonal() {
         var config = ConfiguracionEscenario.predeterminada();
         var pacienteCamilla = persona(2, PerfilMovilidad.CAMILLA, 2);
