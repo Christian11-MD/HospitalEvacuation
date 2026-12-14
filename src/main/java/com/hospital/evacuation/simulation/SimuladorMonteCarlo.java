@@ -24,7 +24,6 @@ public class SimuladorMonteCarlo {
     private static final double UMBRAL_PREDETERMINADO = 120.0;
 
     private final ConfiguracionEscenario configuracion;
-    private final MotorSimulacion motor;
 
     public SimuladorMonteCarlo() {
         this(ConfiguracionEscenario.predeterminada());
@@ -37,7 +36,6 @@ public class SimuladorMonteCarlo {
             );
         }
         this.configuracion = configuracion;
-        this.motor = new MotorSimulacion(configuracion);
     }
 
     public ResultadoMonteCarlo ejecutar(
@@ -71,7 +69,7 @@ public class SimuladorMonteCarlo {
             );
         }
 
-        if (umbralTiempo <= 0) {
+        if (!Double.isFinite(umbralTiempo) || umbralTiempo <= 0) {
             throw new IllegalArgumentException(
                     "El umbral de tiempo debe ser positivo."
             );
@@ -104,6 +102,11 @@ public class SimuladorMonteCarlo {
             // Calcular rutas para la nueva población.
             Map<Integer, ResultadoRutaHospital> rutas =
                     planificarRutas(hospital, poblacion);
+
+            // La semilla de cada repetición controla tanto la población
+            // como el orden aleatorizado del planificador Las Vegas.
+            // Así, el experimento completo es reproducible desde la semilla base.
+            MotorSimulacion motor = new MotorSimulacion(configuracion, semilla);
 
             // Ejecutar sin imprimir diagnósticos individuales.
             ResultadoSimulacion resultado = motor.simular(
