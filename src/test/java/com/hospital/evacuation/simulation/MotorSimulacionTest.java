@@ -55,4 +55,54 @@ class MotorSimulacionTest {
         // celda liberada en el siguiente intervalo, sin repetir un paso.
         assertEquals(7.75, resultado.tiempoTotal(), 1e-9);
     }
+    @Test
+    void escenarioPredeterminadoMejoraElTiempoBaseObservado() {
+        var configuracion = ConfiguracionEscenario.predeterminada();
+        Hospital hospital = com.hospital.evacuation.Main
+                .crearHospitalParaEscenario(configuracion);
+        List<Persona> personas = new GeneradorPoblacion().generar(hospital);
+
+        var planificador = new com.hospital.evacuation.algorithms.PlanificadorRutas();
+        List<Ubicacion> salidas = List.of(
+                new Ubicacion(1, 1, 10),
+                new Ubicacion(1, 28, 10));
+        List<Ubicacion> zonasSeguras = List.of(new Ubicacion(2, 28, 8));
+        Map<Integer, com.hospital.evacuation.algorithms.ResultadoRutaHospital> rutas =
+                new java.util.HashMap<>();
+
+        for (Persona persona : personas) {
+            PerfilMovilidad perfil = persona.getPerfilMovilidad();
+            boolean tieneEquipoEscalera = perfil == PerfilMovilidad.SILLA_RUEDAS
+                    ? configuracion.cantidadSillasEvacuacion() > 0
+                    : perfil == PerfilMovilidad.CAMILLA
+                    && configuracion.cantidadEquiposCamilla() > 0;
+            boolean debeIrAZonaSegura = perfil.requiereAsistencia()
+                    && persona.getUbicacion().piso() == 2
+                    && !configuracion.ascensorHabilitado()
+                    && !tieneEquipoEscalera;
+            Set<TipoConexion> permitidas = perfil == PerfilMovilidad.AUTONOMO
+                    ? java.util.EnumSet.allOf(TipoConexion.class)
+                    : configuracion.ascensorHabilitado()
+                    ? java.util.EnumSet.of(TipoConexion.ASCENSOR_EVACUACION)
+                    : java.util.EnumSet.of(TipoConexion.ESCALERA);
+            var ruta = planificador.buscarRutaMasCercana(
+                    hospital, persona.getUbicacion(),
+                    debeIrAZonaSegura ? zonasSeguras : salidas,
+                    perfil, permitidas);
+            if (ruta.isEncontrada()) rutas.put(persona.getId(), ruta);
+        }
+
+        var resultado = new MotorSimulacion(configuracion)
+                .simular(hospital, personas, rutas, false);
+
+        System.out.printf("REGRESION_TIEMPO_ESCENARIO_BASE=%.2f s%n",
+                resultado.tiempoTotal());
+        assertTrue(resultado.evacuacionCompleta(),
+                "El escenario predeterminado debe evacuar a toda la población.");
+        assertEquals(60, resultado.personasEvacuadas());
+        assertTrue(resultado.tiempoTotal() < 134.8,
+                "El tiempo debe mejorar el valor anterior observado de 134.8 s; actual="
+                        + resultado.tiempoTotal());
+    }
+
 }
