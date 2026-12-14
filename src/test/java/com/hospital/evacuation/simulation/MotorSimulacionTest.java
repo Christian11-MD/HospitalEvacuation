@@ -97,8 +97,8 @@ class MotorSimulacionTest {
         assertTrue(resultado.evacuacionCompleta(),
                 "El escenario predeterminado debe evacuar a toda la población.");
         assertEquals(60, resultado.personasEvacuadas());
-        assertTrue(resultado.tiempoTotal() < 134.8,
-                "El tiempo debe mejorar el valor anterior observado de 134.8 s; actual="
+        assertTrue(resultado.tiempoTotal() < 100.0,
+                "El escenario de semilla fija debe mantenerse por debajo de 100 s; actual="
                         + resultado.tiempoTotal());
     }
 
