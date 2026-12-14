@@ -25,6 +25,36 @@ class PlanificadorLasVegasTest {
         assertTrue(r.asignaciones().isEmpty());
     }
 
+    @Test void noAceptaUnPlanParcialComoSolucion() {
+        var solicitudes = List.of(
+                new PlanificadorLasVegas.Solicitud(1,
+                        PlanificadorLasVegas.Equipo.SILLA_EVACUACION, 1),
+                new PlanificadorLasVegas.Solicitud(2,
+                        PlanificadorLasVegas.Equipo.SILLA_EVACUACION, 1));
+        var r = new PlanificadorLasVegas(19).planificar(
+                solicitudes, List.of(10, 11), 1, 0);
+
+        assertFalse(r.encontrada());
+        assertTrue(r.asignaciones().isEmpty());
+        assertEquals(2, r.nodosExplorados());
+    }
+
+    @Test void mismaSemillaProduceElMismoPlan() {
+        var solicitudes = List.of(
+                new PlanificadorLasVegas.Solicitud(1,
+                        PlanificadorLasVegas.Equipo.SILLA_EVACUACION, 1),
+                new PlanificadorLasVegas.Solicitud(2,
+                        PlanificadorLasVegas.Equipo.EQUIPO_CAMILLA, 2));
+        var personal = List.of(10, 11, 12);
+
+        var primero = new PlanificadorLasVegas(1234)
+                .planificar(solicitudes, personal, 1, 1);
+        var segundo = new PlanificadorLasVegas(1234)
+                .planificar(solicitudes, personal, 1, 1);
+
+        assertEquals(primero, segundo);
+    }
+
     @Test void rechazaPacientesDuplicados() {
         var s = new PlanificadorLasVegas.Solicitud(1, PlanificadorLasVegas.Equipo.SILLA_EVACUACION, 1);
         assertThrows(IllegalArgumentException.class, () ->
