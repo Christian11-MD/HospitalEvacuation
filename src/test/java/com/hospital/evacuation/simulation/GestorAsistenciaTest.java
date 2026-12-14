@@ -23,8 +23,34 @@ class GestorAsistenciaTest {
         var plan = gestor.planificarAsignacionesLasVegas(poblacion, 2026L);
         assertTrue(plan.encontrada());
         assertEquals(2, plan.asignaciones().size());
-        var personalAsignado = plan.asignaciones().stream()
-                .flatMap(a -> a.personal().stream()).toList();
-        assertEquals(personalAsignado.size(), new HashSet<>(personalAsignado).size());
+
+        for (int turno = 1; turno <= plan.turnos(); turno++) {
+            final int turnoActual = turno;
+            var asignacionesTurno = plan.asignaciones().stream()
+                    .filter(a -> a.turno() == turnoActual).toList();
+            var personalAsignado = asignacionesTurno.stream()
+                    .flatMap(a -> a.personal().stream()).toList();
+            assertEquals(personalAsignado.size(), new HashSet<>(personalAsignado).size());
+        }
+    }
+
+    @Test void liberaYReutilizaEquipoYPersonalTrasCadaTraslado() {
+        var medico = persona(1, TipoPersona.PERSONAL_MEDICO, PerfilMovilidad.AUTONOMO);
+        var paciente1 = persona(2, TipoPersona.PACIENTE_SILLA_RUEDAS, PerfilMovilidad.SILLA_RUEDAS);
+        var paciente2 = persona(3, TipoPersona.PACIENTE_SILLA_RUEDAS, PerfilMovilidad.SILLA_RUEDAS);
+        var config = new ConfiguracionEscenario(1, 0, 1, 2, false, 4, 12);
+        var gestor = new GestorAsistencia(config, List.of(medico, paciente1, paciente2));
+
+        var primera = gestor.reservarParaEscaleras(paciente1);
+        assertTrue(primera.isPresent());
+        assertEquals(0, gestor.getSillasDisponibles());
+        assertEquals(0, gestor.getPersonalDisponible());
+        assertTrue(gestor.reservarParaEscaleras(paciente2).isEmpty());
+
+        gestor.liberar(primera.orElseThrow());
+
+        assertEquals(1, gestor.getSillasDisponibles());
+        assertEquals(1, gestor.getPersonalDisponible());
+        assertTrue(gestor.reservarParaEscaleras(paciente2).isPresent());
     }
 }
