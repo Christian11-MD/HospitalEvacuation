@@ -35,7 +35,7 @@ class PlanificadorRutasTest {
 
             var resultado = planificador.buscarRutaMasCercana(
                     hospital, persona.getUbicacion(), destinos,
-                    persona.getPerfilMovilidad(), permitidas);
+                    persona.getPerfilMovilidad(), permitidas, persona.getVelocidad());
 
             assertTrue(resultado.isEncontrada(),
                     "No se encontró ruta para la persona " + persona.getId());
@@ -67,4 +67,53 @@ class PlanificadorRutasTest {
 
         assertEquals(60, rutasEncontradas);
     }
+    @Test
+    void prefiereEscaleraCuandoElTiempoRealEsMenorQueElAscensor() {
+        Hospital hospital = new Hospital("Rutas por tiempo");
+        Piso piso1 = new Piso(1, 8, 1);
+        Piso piso2 = new Piso(2, 8, 1);
+        for (int x = 0; x < 8; x++) {
+            piso1.establecerTipo(x, 0, TipoCelda.PASILLO);
+            piso2.establecerTipo(x, 0, TipoCelda.PASILLO);
+        }
+        piso1.establecerTipo(0, 0, TipoCelda.SALIDA);
+        piso1.establecerTipo(1, 0, TipoCelda.ESCALERA);
+        piso2.establecerTipo(1, 0, TipoCelda.ESCALERA);
+        piso1.establecerTipo(7, 0, TipoCelda.ASCENSOR);
+        piso2.establecerTipo(7, 0, TipoCelda.ASCENSOR);
+        hospital.agregarPiso(piso1);
+        hospital.agregarPiso(piso2);
+        hospital.agregarConexion(new Conexion("Escalera", TipoConexion.ESCALERA,
+                new Ubicacion(1, 1, 0), new Ubicacion(2, 1, 0),
+                2, 2.0, 2.0));
+        hospital.agregarConexion(new Conexion("Ascensor", TipoConexion.ASCENSOR_EVACUACION,
+                new Ubicacion(1, 7, 0), new Ubicacion(2, 7, 0),
+                4, 12.0, 2.0));
+
+        var resultado = new PlanificadorRutas().buscarRutaMasCercana(
+                hospital, new Ubicacion(2, 7, 0),
+                List.of(new Ubicacion(1, 0, 0)),
+                PerfilMovilidad.AUTONOMO,
+                EnumSet.allOf(TipoConexion.class), 1.0);
+
+        assertTrue(resultado.isEncontrada());
+        assertTrue(resultado.getRuta().contains(new Ubicacion(2, 1, 0)));
+        assertTrue(resultado.getRuta().contains(new Ubicacion(1, 1, 0)));
+        assertFalse(resultado.getRuta().contains(new Ubicacion(1, 7, 0)),
+                "No debe elegir el ascensor de 12 s si la escalera tarda menos.");
+        assertEquals(11.0, resultado.getCostoTotal(), 1e-9);
+    }
+
+    @Test
+    void rechazaVelocidadesNoValidas() {
+        var hospital = Main.crearHospitalParaEscenario(
+                ConfiguracionEscenario.predeterminada());
+        assertThrows(IllegalArgumentException.class, () ->
+                new PlanificadorRutas().buscarRutaMasCercana(
+                        hospital, new Ubicacion(1, 1, 10),
+                        List.of(new Ubicacion(1, 28, 10)),
+                        PerfilMovilidad.AUTONOMO,
+                        EnumSet.allOf(TipoConexion.class), 0.0));
+    }
+
 }
