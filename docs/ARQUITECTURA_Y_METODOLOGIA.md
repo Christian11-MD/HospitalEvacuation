@@ -24,7 +24,8 @@ usan silla de ruedas o camilla, personal médico y visitantes.
 | `SimuladorMonteCarlo` | Ejecutar repeticiones con poblaciones reproducibles y resumir resultados | Método Monte Carlo |
 | `ComparadorEscenarios` | Comparar configuraciones con las mismas semillas | Experimento controlado |
 | `MetricasEvacuacion` | Calcular indicadores normalizados | Evaluación cuantitativa |
-| `HospitalEvacuationApp` | Mostrar mapas, agentes, controles y métricas | Interfaz JavaFX |
+| `HospitalEvacuationApp` | Coordinar controles, fotogramas, métricas y gráficos comparativos | Interfaz JavaFX |
+| `HospitalRenderer3D` | Construir la maqueta 3D, cámara orbital, mobiliario y agentes articulados | Visualización 3D sincronizada |
 
 ## 3. Planificación Las Vegas por turnos
 
@@ -168,7 +169,30 @@ mvn clean test
 La integración continua ejecuta las pruebas con JDK 21 en cada push o pull
 request hacia las ramas principales del flujo de trabajo.
 
-## 8. Limitaciones
+## 8. Visualización tridimensional
+
+La interfaz utiliza JavaFX 3D para representar los dos niveles del hospital
+como una maqueta arquitectónica abierta. El renderizador construye las losas,
+baldosas, paredes perimetrales de habitaciones, mobiliario básico, escaleras,
+estructura del ascensor, iluminación y rótulos a partir del modelo del
+hospital. La cámara permite rotación orbital con el botón izquierdo, zoom con
+la rueda, desplazamiento con el botón derecho y restauración con doble clic.
+
+Los agentes se crean según su perfil de movilidad y tipo de persona. Cada
+fotograma del motor actualiza la ubicación en el piso correspondiente. En
+agentes ambulatorios, la capa visual acompaña los cambios de celda con giro
+del cuerpo y balanceo articulado de brazos y piernas. Esta animación es
+puramente visual: no altera velocidades, rutas, ocupación de celdas, tiempos,
+recursos ni resultados del motor. Los agentes que alcanzan un destino final
+se retiran de la vista activa.
+
+La comparación Monte Carlo presenta gráficos independientes para tiempo
+promedio de las evacuaciones completas, probabilidad de completar, espera
+acumulada y bloqueos promedio. Los gráficos complementan las métricas
+numéricas impresas en el registro; no sustituyen la tabla de resultados ni
+cambian el cálculo estadístico.
+
+## 9. Limitaciones
 
 Los parámetros de velocidad, reacción, capacidad y duración son valores
 experimentales. El modelo no incorpora todas las variables de un hospital
@@ -176,7 +200,7 @@ real, como humo, fuego, fallas eléctricas, personal externo, protocolos
 clínicos, geometría certificada, comunicación humana o validación empírica.
 Los resultados solo son comparables dentro de los supuestos configurados.
 
-## 9. Referencias
+## 10. Referencias
 
 1. Hart, P. E., Nilsson, N. J., & Raphael, B. (1968). A Formal Basis for the
    Heuristic Determination of Minimum Cost Paths. *IEEE Transactions on
