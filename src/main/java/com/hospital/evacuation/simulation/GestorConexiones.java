@@ -143,6 +143,17 @@ public class GestorConexiones {
             return false;
         }
 
+        // Defensa en el motor de conexiones: aunque una ruta llegue mal
+        // construida, una silla de ruedas nunca puede iniciar tránsito
+        // por escaleras. Se valida también la disponibilidad para camillas.
+        Set<TipoConexion> permitidas =
+                PoliticaRutasEvacuacion.conexionesPermitidas(
+                        persona, configuracion,
+                        gestorAsistencia.getCantidadPersonalMedico());
+        if (!permitidas.contains(conexion.getTipo())) {
+            return false;
+        }
+
         if (personasRegistradas.contains(persona.getId())) {
             throw new IllegalStateException(
                     "La persona ya tiene una solicitud o tránsito activo.");
