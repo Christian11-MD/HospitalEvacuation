@@ -11,8 +11,6 @@ import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -23,10 +21,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Interfaz JavaFX con visualización en vivo del motor multiagente. */
 public class HospitalEvacuationApp extends Application {
-    private final HospitalRendererEdificio renderizador = new HospitalRendererEdificio();
+    private HospitalRenderer3D renderizador;
+    private Hospital hospitalRenderizado;
 
     private final TextArea consola = new TextArea();
-    private final Canvas mapaHospital = new Canvas(1120, 760);
+    private final StackPane contenedor3D = new StackPane();
     private final Label estado = new Label("Preparado · 60 personas");
     private final Label metricas = new Label("Evacuados: 0  |  Zona segura: 0  |  Pendientes: 60  |  Tiempo: 0.0 s");
     private final Button iniciar = new Button("▶ Iniciar evacuación");
@@ -77,13 +76,13 @@ public class HospitalEvacuationApp extends Application {
         VBox cabecera = new VBox(9, titulo, subtitulo, acciones, estado, metricas);
         cabecera.setPadding(new Insets(16));
 
-        VBox maqueta = panelHospital("VISTA GENERAL · PLANTA BAJA + PLANTA ALTA", mapaHospital);
+        VBox maqueta = panelHospital("MAQUETA 3D · ARRASTRA PARA ROTAR · RUEDA PARA ZOOM · CLIC DERECHO PARA DESPLAZAR · DOBLE CLIC PARA REINICIAR", contenedor3D);
         StackPane centro = new StackPane(maqueta);
         centro.setAlignment(Pos.TOP_CENTER);
         ScrollPane visor = new ScrollPane(centro);
         visor.setFitToWidth(true);
         visor.setFitToHeight(true);
-        visor.setPannable(true);
+        visor.setPannable(false);
         visor.setStyle("-fx-background: #101b2b; -fx-background-color: #101b2b; -fx-padding: 8;");
 
         Label leyenda = new Label("AGENTES   · Paciente ambulatorio   · Silla de ruedas   · Camilla   · Personal médico   · Visitante");
@@ -106,10 +105,11 @@ public class HospitalEvacuationApp extends Application {
         stage.show();
     }
 
-    private VBox panelHospital(String titulo, Canvas canvas) {
+    private VBox panelHospital(String titulo, StackPane contenedor) {
         Label label = new Label(titulo);
         label.setStyle("-fx-text-fill: #e5edf5; -fx-font-weight: bold; -fx-font-size: 12px;");
-        StackPane contenedor = new StackPane(canvas);
+        contenedor.setMinSize(1120, 760);
+        contenedor.setPrefSize(1120, 760);
         contenedor.setStyle("-fx-background-color: #0b1422; -fx-background-radius: 12; -fx-border-color: #2a3c52; -fx-border-radius: 12;");
         VBox panel = new VBox(8, label, contenedor);
         panel.setAlignment(Pos.TOP_CENTER);
@@ -244,7 +244,12 @@ public class HospitalEvacuationApp extends Application {
     }
 
     private void renderizar(FotogramaSimulacion frame) {
-        renderizador.dibujar(mapaHospital, hospital, frame);
+        if (renderizador == null || hospitalRenderizado != hospital) {
+            renderizador = new HospitalRenderer3D(hospital, 1120, 760);
+            hospitalRenderizado = hospital;
+            contenedor3D.getChildren().setAll(renderizador.getSubScene());
+        }
+        renderizador.actualizar(frame);
     }
 
     private void compararEscenarios() {
