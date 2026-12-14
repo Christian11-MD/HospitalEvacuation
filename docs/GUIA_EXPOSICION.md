@@ -37,8 +37,10 @@ A* combina:
 - estimación heurística hasta el destino, h(n);
 - prioridad de expansión, f(n) = g(n) + h(n).
 
-La heurística utiliza distancias Manhattan y costos abstractos de conexiones
-para estimar el costo restante.
+La heurística utiliza distancias Manhattan y duraciones de conexiones
+para estimar el tiempo restante. Los pacientes asistidos pueden usar escaleras
+si existen equipos compatibles y suficiente personal; si el ascensor también
+está disponible, A* compara ambas alternativas según el tiempo estimado.
 
 ### Las Vegas — asignación de recursos
 
