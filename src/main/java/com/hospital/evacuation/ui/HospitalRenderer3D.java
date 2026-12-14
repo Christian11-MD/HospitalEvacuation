@@ -2,6 +2,7 @@ package com.hospital.evacuation.ui;
 
 import com.hospital.evacuation.model.*;
 import com.hospital.evacuation.simulation.FotogramaSimulacion;
+import javafx.animation.AnimationTimer;
 import javafx.scene.*;
 import javafx.scene.input.MouseButton;
 import javafx.scene.paint.Color;
@@ -26,6 +27,22 @@ final class HospitalRenderer3D {
     private final Rotate orbitX = new Rotate(-18, Rotate.X_AXIS);
     private final Rotate orbitY = new Rotate(-32, Rotate.Y_AXIS);
     private final Map<Integer, Group> agentes = new HashMap<>();
+    private final Map<Integer, Articulacion> articulaciones = new HashMap<>();
+    private final AnimationTimer animador = new AnimationTimer() {
+        @Override public void handle(long now) {
+            double fase = now / 1_000_000_000.0 * 8.5;
+            for (Articulacion a : articulaciones.values()) {
+                boolean caminando = now - a.ultimoMovimiento < 260_000_000L;
+                double amplitud = caminando ? 27.0 : 0.0;
+                double balanceo = Math.sin(fase + a.fase) * amplitud;
+                if (a.piernaIzquierda != null) a.piernaIzquierda.setAngle(balanceo);
+                if (a.piernaDerecha != null) a.piernaDerecha.setAngle(-balanceo);
+                if (a.brazoIzquierdo != null) a.brazoIzquierdo.setAngle(-balanceo * 0.72);
+                if (a.brazoDerecho != null) a.brazoDerecho.setAngle(balanceo * 0.72);
+                if (a.cabeza != null) a.cabeza.setTranslateY(-1.23 + (caminando ? Math.abs(Math.sin(fase * 2 + a.fase)) * 0.025 : 0));
+            }
+        }
+    };
     private final SubScene subScene;
     private double lastX, lastY;
     private boolean rotating, panning;
@@ -52,6 +69,7 @@ final class HospitalRenderer3D {
         subScene.setFill(Color.web("#101a29"));
         subScene.setCamera(camera);
         configurarCamaraOrbital();
+        animador.start();
     }
 
     SubScene getSubScene() {
@@ -66,11 +84,22 @@ final class HospitalRenderer3D {
                     || agente.estado() == EstadoPersona.EN_ZONA_SEGURA) continue;
             presentes.add(agente.id());
             Group figura = agentes.computeIfAbsent(agente.id(), id -> {
-                Group nueva = crearAgente(agente);
+                Group nueva = crearAgente(id, agente);
                 world.getChildren().add(nueva);
                 return nueva;
             });
             Ubicacion u = agente.ubicacion();
+            Articulacion articulacion = articulaciones.get(agente.id());
+            if (articulacion != null) {
+                if (articulacion.inicializada && (articulacion.x != u.x()
+                        || articulacion.z != u.y() || articulacion.piso != u.piso())) {
+                    articulacion.ultimoMovimiento = System.nanoTime();
+                }
+                articulacion.x = u.x();
+                articulacion.z = u.y();
+                articulacion.piso = u.piso();
+                articulacion.inicializada = true;
+            }
             figura.setTranslateX(px(u.x()));
             figura.setTranslateZ(pz(u.y()));
             figura.setTranslateY(nivelY(u.piso()) - 0.12);
@@ -80,6 +109,7 @@ final class HospitalRenderer3D {
             Map.Entry<Integer, Group> entry = it.next();
             if (!presentes.contains(entry.getKey())) {
                 world.getChildren().remove(entry.getValue());
+                articulaciones.remove(entry.getKey());
                 it.remove();
             }
         }
@@ -295,7 +325,7 @@ final class HospitalRenderer3D {
         }
     }
 
-    private Group crearAgente(FotogramaSimulacion.AgenteVista agente) {
+    private Group crearAgente(int id, FotogramaSimulacion.AgenteVista agente) {
         Color color = colorAgente(agente.tipo());
         PhongMaterial uniforme = new PhongMaterial(color);
         Group figura = new Group();
@@ -336,7 +366,25 @@ final class HospitalRenderer3D {
             pierna2.setTranslateX(0.12);
             pierna1.setTranslateY(-0.25);
             pierna2.setTranslateY(-0.25);
-            figura.getChildren().addAll(torso, cabeza, pierna1, pierna2);
+            Rotate giroPierna1 = new Rotate(0, 0, 0, 0, Rotate.X_AXIS);
+            Rotate giroPierna2 = new Rotate(0, 0, 0, 0, Rotate.X_AXIS);
+            pierna1.getTransforms().add(giroPierna1);
+            pierna2.getTransforms().add(giroPierna2);
+            Cylinder brazo1 = new Cylinder(0.055, 0.46);
+            Cylinder brazo2 = new Cylinder(0.055, 0.46);
+            brazo1.setMaterial(uniforme);
+            brazo2.setMaterial(uniforme);
+            brazo1.setTranslateX(-0.27);
+            brazo2.setTranslateX(0.27);
+            brazo1.setTranslateY(-0.70);
+            brazo2.setTranslateY(-0.70);
+            Rotate giroBrazo1 = new Rotate(0, -0.27, -0.48, 0, Rotate.X_AXIS);
+            Rotate giroBrazo2 = new Rotate(0, 0.27, -0.48, 0, Rotate.X_AXIS);
+            brazo1.getTransforms().add(giroBrazo1);
+            brazo2.getTransforms().add(giroBrazo2);
+            figura.getChildren().addAll(torso, cabeza, pierna1, pierna2, brazo1, brazo2);
+            articulaciones.put(id, new Articulacion(giroPierna1, giroPierna2,
+                    giroBrazo1, giroBrazo2, cabeza, id * 0.73));
             if (agente.perfil() == PerfilMovilidad.SILLA_RUEDAS) {
                 Box asiento = new Box(0.55, 0.12, 0.55);
                 asiento.setMaterial(material("#354d63"));
@@ -357,6 +405,29 @@ final class HospitalRenderer3D {
             }
         }
         return figura;
+    }
+
+    private static final class Articulacion {
+        final Rotate piernaIzquierda;
+        final Rotate piernaDerecha;
+        final Rotate brazoIzquierdo;
+        final Rotate brazoDerecho;
+        final Sphere cabeza;
+        final double fase;
+        int x, z, piso;
+        boolean inicializada;
+        long ultimoMovimiento;
+
+        Articulacion(Rotate piernaIzquierda, Rotate piernaDerecha,
+                     Rotate brazoIzquierdo, Rotate brazoDerecho,
+                     Sphere cabeza, double fase) {
+            this.piernaIzquierda = piernaIzquierda;
+            this.piernaDerecha = piernaDerecha;
+            this.brazoIzquierdo = brazoIzquierdo;
+            this.brazoDerecho = brazoDerecho;
+            this.cabeza = cabeza;
+            this.fase = fase;
+        }
     }
 
     private Color colorAgente(TipoPersona tipo) {
