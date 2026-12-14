@@ -478,7 +478,8 @@ public class MotorSimulacion {
                                 hospital,
                                 agente,
                                 ocupacion,
-                                llegadasPendientes
+                                llegadasPendientes,
+                                gestorAsistencia
                         );
 
                         agente.tiempoBloqueado = 0;
@@ -643,7 +644,8 @@ public class MotorSimulacion {
             Hospital hospital,
             Agente agente,
             Map<Ubicacion, Integer> ocupacion,
-            Map<Ubicacion, Queue<Agente>> llegadasPendientes) {
+            Map<Ubicacion, Queue<Agente>> llegadasPendientes,
+            GestorAsistencia gestorAsistencia) {
 
         if (agente.ruta.isEmpty()) {
             return false;
@@ -666,14 +668,11 @@ public class MotorSimulacion {
                 }
             }
 
-            Set<TipoConexion> conexionesPermitidas;
-            if (agente.persona.getPerfilMovilidad() == PerfilMovilidad.AUTONOMO) {
-                conexionesPermitidas = EnumSet.allOf(TipoConexion.class);
-            } else if (configuracion.ascensorHabilitado()) {
-                conexionesPermitidas = EnumSet.of(TipoConexion.ASCENSOR_EVACUACION);
-            } else {
-                conexionesPermitidas = EnumSet.of(TipoConexion.ESCALERA);
-            }
+            Set<TipoConexion> conexionesPermitidas =
+                    PoliticaRutasEvacuacion.conexionesPermitidas(
+                            agente.persona,
+                            configuracion,
+                            gestorAsistencia.getCantidadPersonalMedico());
 
             ResultadoRutaHospital alternativa =
                     new PlanificadorRutas().buscarRutaMasCercana(
