@@ -94,7 +94,7 @@ class MotorSimulacionTest {
         }
 
         var resultado = new MotorSimulacion(configuracion)
-                .simular(hospital, personas, rutas, false);
+                .simular(hospital, personas, rutas, true);
 
         System.out.printf("REGRESION_TIEMPO_ESCENARIO_BASE=%.2f s%n",
                 resultado.tiempoTotal());
