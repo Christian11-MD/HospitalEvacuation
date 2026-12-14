@@ -9,95 +9,85 @@ import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 
 /**
- * Vista axonométrica conjunta del hospital. Los dos pisos se dibujan en una
- * única escena, conservando exactamente las ubicaciones del modelo.
+ * Maqueta axonometrica de un hospital de dos niveles.
+ * Ambos pisos comparten la misma huella; los elementos verticales son
+ * volumenes arquitectonicos (columnas, escaleras y caja de ascensor), no
+ * conectores abstractos. El modelo de evacuacion permanece intacto.
  */
 final class HospitalRendererEdificio {
-    private static final double TW = 20;
-    private static final double TH = 10;
+    private static final double TW = 17.5;
+    private static final double TH = 8.75;
     private static final double OX = 560;
-    private static final double PISO_SUPERIOR_Y = 70;
-    private static final double PISO_INFERIOR_Y = 405;
-    private static final double ALTURA_MURO = 13;
+    private static final double PISO_ALTO_Y = 105;
+    private static final double PISO_BAJO_Y = 390;
+    private static final double ALTURA_NIVEL = PISO_BAJO_Y - PISO_ALTO_Y;
+    private static final double GROSOR_LOSA = 12;
 
     void dibujar(Canvas canvas, Hospital hospital, FotogramaSimulacion frame) {
         GraphicsContext g = canvas.getGraphicsContext2D();
-        g.setFill(Color.web("#0b1422"));
+        g.setFill(Color.web("#091321"));
         g.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-        // Fondo y títulos de la maqueta.
-        g.setFill(Color.web("#142338"));
-        g.fillRoundRect(18, 18, canvas.getWidth() - 36, canvas.getHeight() - 36, 22, 22);
-        texto(g, 42, 44, "HOSPITAL UNIVERSITARIO", 15, "#f1f5f9", false);
-        texto(g, 42, 62, "MODELO AXONOMÉTRICO · DOS PLANTAS CONECTADAS", 9, "#8da5bf", false);
+        // Iluminacion y fondo de maqueta.
+        g.setFill(Color.web("#14243a"));
+        g.fillRoundRect(14, 14, canvas.getWidth() - 28, canvas.getHeight() - 28, 22, 22);
+        g.setFill(Color.web("#1c3048", .55));
+        g.fillOval(160, 625, 800, 70);
+        texto(g, 35, 39, "HOSPITAL UNIVERSITARIO", 15, "#f4f8fb", true);
+        texto(g, 35, 56, "EDIFICIO INTEGRADO · DOS NIVELES · VISTA AXONOMETRICA", 9, "#9bb2c9", false);
 
-        Piso superior = hospital.obtenerPiso(2);
-        Piso inferior = hospital.obtenerPiso(1);
+        Piso baja = hospital.obtenerPiso(1);
+        Piso alta = hospital.obtenerPiso(2);
 
-        dibujarPiso(g, superior, PISO_SUPERIOR_Y, "PLANTA ALTA · ÁREA CLÍNICA", "#68a9d1");
-        dibujarPiso(g, inferior, PISO_INFERIOR_Y, "PLANTA BAJA · RECEPCIÓN Y SALIDAS", "#73b99a");
+        // Primero se construye la planta baja; encima se levantan los
+        // elementos estructurales que sostienen la planta superior.
+        dibujarPlanta(g, baja, PISO_BAJO_Y, "PLANTA BAJA", "#72c6a0");
+        dibujarColumnasEstructurales(g, baja);
+        dibujarMurosExteriores(g, baja);
+        dibujarEscalerasEntrePisos(g, hospital);
+        dibujarHuecoAscensor(g, hospital);
 
-        dibujarConexiones(g, hospital);
-        dibujarAgentes(g, frame, 2, PISO_SUPERIOR_Y);
-        dibujarAgentes(g, frame, 1, PISO_INFERIOR_Y);
+        // La losa superior se dibuja despues de los volumenes verticales,
+        // de modo que parezca apoyada sobre la estructura.
+        dibujarPlanta(g, alta, PISO_ALTO_Y, "SEGUNDO PISO", "#78bde8");
+        dibujarAgentes(g, frame, 2, PISO_ALTO_Y);
+        dibujarAgentes(g, frame, 1, PISO_BAJO_Y);
 
-        // Leyenda compacta dentro de la propia escena.
-        double ly = canvas.getHeight() - 27;
-        leyenda(g, 45, ly, "#2f9bd1", "Ambulatorio");
-        leyenda(g, 170, ly, "#e5ad32", "Silla de ruedas");
-        leyenda(g, 325, ly, "#e36b87", "Camilla");
-        leyenda(g, 445, ly, "#8068c9", "Personal médico");
-        leyenda(g, 600, ly, "#eef4f8", "Visitante");
+        // Rotulos discretos de nivel.
+        placa(g, 35, 83, "02  SEGUNDO PISO", "#78bde8");
+        placa(g, 35, 368, "01  PRIMER PISO", "#72c6a0");
+
+        double ly = canvas.getHeight() - 25;
+        leyenda(g, 40, ly, "#2f9bd1", "Ambulatorio");
+        leyenda(g, 165, ly, "#e5ad32", "Silla de ruedas");
+        leyenda(g, 320, ly, "#e36b87", "Camilla");
+        leyenda(g, 430, ly, "#8068c9", "Personal medico");
+        leyenda(g, 590, ly, "#eef4f8", "Visitante");
     }
 
-    private void dibujarPiso(GraphicsContext g, Piso piso, double baseY, String nombre, String acento) {
-        // Sombra del volumen y losa inferior.
-        double[] esquina = punto(0, 0, baseY);
-        g.setFill(Color.web("#050b13", .7));
-        g.fillRoundRect(110, baseY + 248, 900, 22, 10, 10);
-
-        // Cantos verticales de la losa: dan volumen al edificio abierto.
-        dibujarCantosLosa(g, piso, baseY);
-
-        // Suelos en orden isométrico para evitar que una celda tape a otra.
-        for (int suma = 0; suma <= piso.getAncho() + piso.getAlto(); suma++) {
+    private void dibujarPlanta(GraphicsContext g, Piso piso, double baseY, String nombre, String acento) {
+        // Losa continua: las celdas no transitables son paredes/particiones,
+        // pero la planta conserva una huella arquitectonica completa.
+        for (int suma = 0; suma <= piso.getAncho() + piso.getAlto() - 2; suma++) {
             for (int x = 0; x < piso.getAncho(); x++) {
                 int y = suma - x;
                 if (!piso.estaDentro(x, y)) continue;
                 TipoCelda tipo = piso.getCelda(x, y).getTipo();
-                if (tipo == TipoCelda.PARED) continue;
                 double[] p = punto(x, y, baseY);
                 dibujarBaldosa(g, p[0], p[1], colorSuelo(tipo));
             }
         }
 
-        dibujarMurosHabitaciones(g, piso, baseY);
+        dibujarCantoLosa(g, piso, baseY);
+        dibujarParedesHabitaciones(g, piso, baseY);
         dibujarMobiliario(g, piso, baseY);
-        dibujarEtiquetasInfraestructura(g, piso, baseY);
+        dibujarElementosPiso(g, piso, baseY);
 
-        // Rótulo suspendido sobre cada planta.
-        g.setFill(Color.web("#102033", .94));
-        g.fillRoundRect(42, baseY + 10, 245, 27, 8, 8);
+        g.setFill(Color.web("#102033", .93));
+        g.fillRoundRect(42, baseY + 9, 150, 23, 7, 7);
         g.setFill(Color.web(acento));
-        g.fillRoundRect(42, baseY + 10, 4, 27, 3, 3);
-        texto(g, 56, baseY + 28, nombre, 10, "#f1f5f9", true);
-    }
-
-    private void dibujarCantosLosa(GraphicsContext g, Piso piso, double baseY) {
-        double[] b = punto(piso.getAncho() - 1, 0, baseY);
-        double[] c = punto(piso.getAncho() - 1, piso.getAlto() - 1, baseY);
-        double[] d = punto(0, piso.getAlto() - 1, baseY);
-        double grosor = 12;
-        g.setFill(Color.web("#26394d"));
-        g.fillPolygon(new double[]{b[0], c[0], c[0], b[0]},
-                new double[]{b[1], c[1], c[1] + grosor, b[1] + grosor}, 4);
-        g.setFill(Color.web("#1a2b3e"));
-        g.fillPolygon(new double[]{d[0], c[0], c[0], d[0]},
-                new double[]{d[1], c[1], c[1] + grosor, d[1] + grosor}, 4);
-        g.setStroke(Color.web("#526b7e"));
-        g.setLineWidth(1.2);
-        g.strokeLine(b[0], b[1] + grosor, c[0], c[1] + grosor);
-        g.strokeLine(d[0], d[1] + grosor, c[0], c[1] + grosor);
+        g.fillRoundRect(42, baseY + 9, 4, 23, 3, 3);
+        texto(g, 54, baseY + 25, nombre, 9, "#f4f8fb", true);
     }
 
     private void dibujarBaldosa(GraphicsContext g, double x, double y, Color color) {
@@ -105,12 +95,123 @@ final class HospitalRendererEdificio {
         double[] ys = {y, y + TH / 2, y + TH, y + TH / 2};
         g.setFill(color);
         g.fillPolygon(xs, ys, 4);
-        g.setStroke(color.darker().deriveColor(0, 1, 1, .35));
-        g.setLineWidth(.55);
+        g.setStroke(color.darker().deriveColor(0, 1, 1, .26));
+        g.setLineWidth(.45);
         g.strokePolygon(xs, ys, 4);
     }
 
-    private void dibujarMurosHabitaciones(GraphicsContext g, Piso piso, double baseY) {
+    private void dibujarCantoLosa(GraphicsContext g, Piso piso, double baseY) {
+        double[] a = punto(0, 0, baseY);
+        double[] b = punto(piso.getAncho() - 1, 0, baseY);
+        double[] c = punto(piso.getAncho() - 1, piso.getAlto() - 1, baseY);
+        double[] d = punto(0, piso.getAlto() - 1, baseY);
+        cara(g, new double[]{b[0], c[0], c[0], b[0]},
+                new double[]{b[1], c[1], c[1] + GROSOR_LOSA, b[1] + GROSOR_LOSA}, "#344b62");
+        cara(g, new double[]{d[0], c[0], c[0], d[0]},
+                new double[]{d[1], c[1], c[1] + GROSOR_LOSA, d[1] + GROSOR_LOSA}, "#24394f");
+        g.setStroke(Color.web("#7890a6"));
+        g.setLineWidth(1);
+        g.strokeLine(b[0], b[1] + GROSOR_LOSA, c[0], c[1] + GROSOR_LOSA);
+        g.strokeLine(d[0], d[1] + GROSOR_LOSA, c[0], c[1] + GROSOR_LOSA);
+    }
+
+    private void dibujarColumnasEstructurales(GraphicsContext g, Piso piso) {
+        int[][] puntos = {{0,0},{piso.getAncho()-1,0},
+                {piso.getAncho()-1,piso.getAlto()-1},{0,piso.getAlto()-1},
+                {14,0},{29,10},{14,19},{0,10}};
+        for (int[] xy : puntos) {
+            double[] p = punto(xy[0], xy[1], PISO_ALTO_Y);
+            double[] q = punto(xy[0], xy[1], PISO_BAJO_Y);
+            double h = q[1] - p[1];
+            g.setFill(Color.web("#0a1421", .65));
+            g.fillRoundRect(p[0] - 6, p[1] + 3, 13, h, 4, 4);
+            g.setFill(Color.web("#607b91"));
+            g.fillRoundRect(p[0] - 4, p[1], 8, h, 3, 3);
+            g.setFill(Color.web("#9db2c2", .75));
+            g.fillRoundRect(p[0] - 3, p[1], 2, h, 2, 2);
+        }
+    }
+
+    private void dibujarMurosExteriores(GraphicsContext g, Piso piso) {
+        // Fachadas laterales y posteriores: la cara frontal queda abierta para
+        // poder observar habitaciones, pacientes y circulaciones interiores.
+        int[][] segmentos = {{0,0,piso.getAncho()-1,0},
+                {0,0,0,piso.getAlto()-1}};
+        for (int[] s : segmentos) {
+            double[] a = punto(s[0], s[1], PISO_ALTO_Y);
+            double[] b = punto(s[2], s[3], PISO_ALTO_Y);
+            double[] c = punto(s[2], s[3], PISO_BAJO_Y);
+            double[] d = punto(s[0], s[1], PISO_BAJO_Y);
+            g.setStroke(Color.web("#8da5b8", .8));
+            g.setLineWidth(5);
+            g.strokeLine(a[0], a[1], d[0], d[1]);
+            g.strokeLine(b[0], b[1], c[0], c[1]);
+            g.setStroke(Color.web("#263d53"));
+            g.setLineWidth(2);
+            g.strokeLine(a[0] + 3, a[1], d[0] + 3, d[1]);
+        }
+    }
+
+    private void dibujarEscalerasEntrePisos(GraphicsContext g, Hospital hospital) {
+        for (Conexion conexion : hospital.getConexiones()) {
+            if (conexion.getTipo() != TipoConexion.ESCALERA) continue;
+            Ubicacion u = conexion.getOrigen();
+            double[] p = punto(u.x(), u.y(), PISO_ALTO_Y);
+            double[] q = punto(u.x(), u.y(), PISO_BAJO_Y);
+            double cx = p[0], top = p[1] + 8, bottom = q[1] - 8;
+            // Caja de escalera abierta con dos zancas y peldaños repetidos.
+            g.setFill(Color.web("#342c53", .95));
+            g.fillRoundRect(cx - 13, top, 26, bottom - top, 7, 7);
+            g.setStroke(Color.web("#c6b4f4"));
+            g.setLineWidth(2.4);
+            g.strokeLine(cx - 9, top + 2, cx - 9, bottom - 2);
+            g.strokeLine(cx + 9, top + 2, cx + 9, bottom - 2);
+            int peldaños = 12;
+            for (int i = 0; i < peldaños; i++) {
+                double y = top + 5 + i * (bottom - top - 10) / (peldaños - 1);
+                double ancho = 7 + i * .55;
+                g.setStroke(Color.web(i % 2 == 0 ? "#eee8ff" : "#b8a6e8"));
+                g.setLineWidth(2);
+                g.strokeLine(cx - ancho, y, cx + ancho, y);
+            }
+            placa(g, cx, (top + bottom) / 2, "ESCALERA", "#bca8f0");
+        }
+    }
+
+    private void dibujarHuecoAscensor(GraphicsContext g, Hospital hospital) {
+        Conexion ascensor = hospital.getConexiones().stream()
+                .filter(c -> c.getTipo() == TipoConexion.ASCENSOR_EVACUACION)
+                .findFirst().orElse(null);
+        if (ascensor == null) return;
+        Ubicacion u = ascensor.getOrigen();
+        double[] p = punto(u.x(), u.y(), PISO_ALTO_Y);
+        double[] q = punto(u.x(), u.y(), PISO_BAJO_Y);
+        double x = p[0], top = p[1] + 2, bottom = q[1] - 2;
+
+        // Hueco vertical con cabina, guias y marco; no una linea de conexion.
+        g.setFill(Color.web("#0a5265", .28));
+        g.fillRoundRect(x - 14, top, 28, bottom - top, 7, 7);
+        g.setFill(Color.web("#173c55", .9));
+        g.fillRoundRect(x - 10, top + 2, 20, bottom - top - 4, 5, 5);
+        g.setStroke(Color.web("#54d5e6"));
+        g.setLineWidth(2.5);
+        g.strokeRoundRect(x - 14, top, 28, bottom - top, 7, 7);
+        g.setStroke(Color.web("#9cecf3", .75));
+        g.setLineWidth(1.5);
+        g.strokeLine(x - 7, top + 3, x - 7, bottom - 3);
+        g.strokeLine(x + 7, top + 3, x + 7, bottom - 3);
+
+        double cabY = top + (bottom - top) * .52;
+        g.setFill(Color.web("#1c91a7"));
+        g.fillRoundRect(x - 9, cabY - 13, 18, 26, 4, 4);
+        g.setStroke(Color.web("#b5f5fa"));
+        g.strokeRoundRect(x - 9, cabY - 13, 18, 26, 4, 4);
+        g.setFill(Color.web("#d7fbff"));
+        g.fillRoundRect(x - 5, cabY - 8, 10, 13, 2, 2);
+        placa(g, x + 28, cabY, "ASCENSOR", "#58d7e7");
+    }
+
+    private void dibujarParedesHabitaciones(GraphicsContext g, Piso piso, double baseY) {
         for (int x = 0; x < piso.getAncho(); x++) {
             for (int y = 0; y < piso.getAlto(); y++) {
                 if (piso.getCelda(x, y).getTipo() != TipoCelda.HABITACION) continue;
@@ -119,49 +220,48 @@ final class HospitalRendererEdificio {
                 boolean oeste = !esHabitacion(piso, x - 1, y);
                 boolean este = !esHabitacion(piso, x + 1, y);
                 boolean sur = !esHabitacion(piso, x, y + 1);
-                g.setLineWidth(2.1);
                 g.setStroke(Color.web("#526b7e"));
-                if (norte) g.strokeLine(p[0], p[1], p[0] + TW / 2, p[1] + TH / 2);
-                if (este) g.strokeLine(p[0] + TW / 2, p[1] + TH / 2, p[0], p[1] + TH);
-                if (sur) g.strokeLine(p[0], p[1] + TH, p[0] - TW / 2, p[1] + TH / 2);
-                if (oeste) g.strokeLine(p[0] - TW / 2, p[1] + TH / 2, p[0], p[1]);
-                g.setStroke(Color.web("#8ca4b6", .65));
+                g.setLineWidth(2.3);
+                if (norte) g.strokeLine(p[0], p[1], p[0] + TW/2, p[1] + TH/2);
+                if (este) g.strokeLine(p[0] + TW/2, p[1] + TH/2, p[0], p[1] + TH);
+                if (sur) g.strokeLine(p[0], p[1] + TH, p[0] - TW/2, p[1] + TH/2);
+                if (oeste) g.strokeLine(p[0] - TW/2, p[1] + TH/2, p[0], p[1]);
+                g.setStroke(Color.web("#9bb2c3", .6));
                 g.setLineWidth(1);
-                if (norte) g.strokeLine(p[0], p[1] - ALTURA_MURO, p[0] + TW / 2, p[1] + TH / 2 - ALTURA_MURO);
-                if (oeste) g.strokeLine(p[0] - TW / 2, p[1] + TH / 2 - ALTURA_MURO, p[0], p[1] - ALTURA_MURO);
+                if (norte) g.strokeLine(p[0], p[1] - 9, p[0] + TW/2, p[1] + TH/2 - 9);
+                if (oeste) g.strokeLine(p[0] - TW/2, p[1] + TH/2 - 9, p[0], p[1] - 9);
             }
         }
     }
 
     private boolean esHabitacion(Piso piso, int x, int y) {
-        return piso.estaDentro(x, y) && piso.getCelda(x, y).getTipo() == TipoCelda.HABITACION;
+        return piso.estaDentro(x, y)
+                && piso.getCelda(x, y).getTipo() == TipoCelda.HABITACION;
     }
 
     private void dibujarMobiliario(GraphicsContext g, Piso piso, double baseY) {
         for (int x = 0; x < piso.getAncho(); x++) {
             for (int y = 0; y < piso.getAlto(); y++) {
-                if (piso.getCelda(x, y).getTipo() != TipoCelda.HABITACION) continue;
-                // Camas distribuidas dentro de las salas reales del modelo.
-                if ((x == 3 || x == 5 || x == 12 || x == 14 || x == 22 || x == 24)
+                if (piso.getCelda(x, y).getTipo() == TipoCelda.HABITACION
+                        && (x == 3 || x == 5 || x == 12 || x == 14 || x == 22 || x == 24)
                         && (y == 4 || y == 5)) dibujarCama(g, x, y, baseY);
             }
         }
-        // Mostrador de recepción en planta baja, como mobiliario visual.
         if (piso.getNumero() == 1) {
             double[] p = punto(14, 14, baseY);
             g.setFill(Color.web("#526d82"));
-            g.fillRoundRect(p[0] - 22, p[1] - 5, 44, 10, 4, 4);
+            g.fillRoundRect(p[0] - 20, p[1] - 5, 40, 10, 4, 4);
             g.setFill(Color.web("#d9e6ed"));
-            g.fillRoundRect(p[0] - 18, p[1] - 4, 36, 4, 3, 3);
-            etiqueta(g, p[0], p[1] + 16, "RECEPCIÓN");
+            g.fillRoundRect(p[0] - 17, p[1] - 4, 34, 3, 3, 3);
+            placa(g, p[0], p[1] + 16, "RECEPCION", "#8dd7b6");
         }
     }
 
     private void dibujarCama(GraphicsContext g, int x, int y, double baseY) {
         double[] p = punto(x, y, baseY);
-        g.setFill(Color.web("#203447", .65));
-        g.fillOval(p[0] - 7, p[1] + 2, 15, 6);
-        g.setFill(Color.web("#f3f6f8"));
+        g.setFill(Color.web("#203447", .6));
+        g.fillOval(p[0] - 7, p[1] + 2, 14, 5);
+        g.setFill(Color.web("#f4f7f9"));
         g.fillRoundRect(p[0] - 7, p[1] - 5, 14, 8, 3, 3);
         g.setFill(Color.web("#83b8ca"));
         g.fillRoundRect(p[0] - 6, p[1] - 4, 4, 6, 2, 2);
@@ -169,7 +269,7 @@ final class HospitalRendererEdificio {
         g.strokeRoundRect(p[0] - 7, p[1] - 5, 14, 8, 3, 3);
     }
 
-    private void dibujarEtiquetasInfraestructura(GraphicsContext g, Piso piso, double baseY) {
+    private void dibujarElementosPiso(GraphicsContext g, Piso piso, double baseY) {
         for (int x = 0; x < piso.getAncho(); x++) {
             for (int y = 0; y < piso.getAlto(); y++) {
                 TipoCelda tipo = piso.getCelda(x, y).getTipo();
@@ -177,46 +277,21 @@ final class HospitalRendererEdificio {
                         && tipo != TipoCelda.SALIDA && tipo != TipoCelda.ZONA_SEGURA) continue;
                 double[] p = punto(x, y, baseY);
                 if (tipo == TipoCelda.ESCALERA) {
-                    g.setStroke(Color.web("#f5eaff"));
-                    g.setLineWidth(1.6);
-                    for (int i = -4; i <= 4; i += 3) g.strokeLine(p[0] - 5, p[1] + i, p[0] + 5, p[1] + i);
-                    etiqueta(g, p[0], p[1] - 9, "ESCALERA");
+                    g.setFill(Color.web("#8d79c8"));
+                    g.fillRoundRect(p[0] - 7, p[1] - 5, 14, 10, 3, 3);
+                    g.setStroke(Color.web("#f3eaff"));
+                    g.setLineWidth(1.1);
+                    for (int i = -3; i <= 3; i += 3) g.strokeLine(p[0]-5, p[1]+i, p[0]+5, p[1]+i);
                 } else if (tipo == TipoCelda.ASCENSOR) {
                     g.setFill(Color.web("#075565"));
-                    g.fillRoundRect(p[0] - 8, p[1] - 7, 16, 13, 4, 4);
+                    g.fillRoundRect(p[0]-9, p[1]-7, 18, 14, 4, 4);
                     g.setStroke(Color.web("#a5f3fc"));
-                    g.strokeRoundRect(p[0] - 8, p[1] - 7, 16, 13, 4, 4);
-                    etiqueta(g, p[0], p[1] - 10, "ASCENSOR");
+                    g.strokeRoundRect(p[0]-9, p[1]-7, 18, 14, 4, 4);
                 } else {
-                    etiqueta(g, p[0], p[1] - 8, tipo == TipoCelda.SALIDA ? "SALIDA" : "ZONA SEGURA");
+                    placa(g, p[0], p[1]-7, tipo == TipoCelda.SALIDA ? "SALIDA" : "ZONA SEGURA",
+                            tipo == TipoCelda.SALIDA ? "#65d69b" : "#8edb9b");
                 }
             }
-        }
-    }
-
-    private void dibujarConexiones(GraphicsContext g, Hospital hospital) {
-        for (Conexion conexion : hospital.getConexiones()) {
-            Ubicacion a = conexion.getOrigen();
-            Ubicacion b = conexion.getDestino();
-            double ya = a.piso() == 1 ? PISO_INFERIOR_Y : PISO_SUPERIOR_Y;
-            double yb = b.piso() == 1 ? PISO_INFERIOR_Y : PISO_SUPERIOR_Y;
-            double[] pa = punto(a.x(), a.y(), ya);
-            double[] pb = punto(b.x(), b.y(), yb);
-            boolean ascensor = conexion.getTipo() == TipoConexion.ASCENSOR_EVACUACION;
-            Color color = ascensor ? Color.web("#45d4e5") : Color.web("#c4a7ff");
-
-            // Eje vertical visible que une físicamente los dos niveles.
-            g.setStroke(Color.web("#07111d", .9));
-            g.setLineWidth(10);
-            g.strokeLine(pa[0], pa[1], pb[0], pb[1]);
-            g.setStroke(color.deriveColor(0, 1, 1, .9));
-            g.setLineWidth(4);
-            g.strokeLine(pa[0], pa[1], pb[0], pb[1]);
-            g.setFill(color);
-            g.fillOval(pa[0] - 5, pa[1] - 5, 10, 10);
-            g.fillOval(pb[0] - 5, pb[1] - 5, 10, 10);
-            etiqueta(g, (pa[0] + pb[0]) / 2 + 18, (pa[1] + pb[1]) / 2,
-                    ascensor ? "ELEVADOR" : "CONEXIÓN");
         }
     }
 
@@ -235,8 +310,8 @@ final class HospitalRendererEdificio {
                 case PERSONAL_MEDICO -> Color.web("#8068c9");
                 case VISITANTE -> Color.web("#eef4f8");
             };
-            g.setFill(Color.web("#07111d", .6));
-            g.fillOval(x - 7, y + 3, 15, 7);
+            g.setFill(Color.web("#07111d", .55));
+            g.fillOval(x - 6, y + 3, 13, 6);
             if (a.perfil() == PerfilMovilidad.CAMILLA) {
                 g.setFill(Color.web("#f5f7fa"));
                 g.fillRoundRect(x - 9, y - 2, 18, 6, 4, 4);
@@ -261,27 +336,27 @@ final class HospitalRendererEdificio {
                 g.setFill(color.brighter());
                 g.fillOval(x - 4, y - 9, 8, 8);
                 g.setStroke(Color.WHITE);
-                g.setLineWidth(.8);
+                g.setLineWidth(.7);
                 g.strokeOval(x - 4, y - 9, 8, 8);
             }
             g.setFill(Color.web("#102033"));
-            g.setFont(Font.font("Arial", 6));
+            g.setFont(Font.font("Arial", 5.5));
             g.setTextAlign(TextAlignment.CENTER);
-            g.fillText(Integer.toString(a.id()), x, y + 14);
+            g.fillText(Integer.toString(a.id()), x, y + 13);
         }
     }
 
     private Color colorSuelo(TipoCelda tipo) {
         return switch (tipo) {
             case HABITACION -> Color.web("#dce7eb");
-            case PASILLO, LIBRE -> Color.web("#aebfc8");
+            case PASILLO, LIBRE -> Color.web("#b9c9d1");
             case PUERTA -> Color.web("#d6a66b");
             case ESCALERA -> Color.web("#8c79c8");
             case ASCENSOR -> Color.web("#45b8c5");
             case SALIDA -> Color.web("#48a77b");
             case ZONA_SEGURA -> Color.web("#70bd83");
             case OBSTACULO -> Color.web("#a94d56");
-            case PARED -> Color.web("#263548");
+            case PARED -> Color.web("#aabac4");
         };
     }
 
@@ -289,27 +364,38 @@ final class HospitalRendererEdificio {
         return new double[]{OX + (x - y) * TW / 2, baseY + (x + y) * TH / 2};
     }
 
-    private void etiqueta(GraphicsContext g, double x, double y, String valor) {
-        double w = Math.max(35, valor.length() * 5.2);
-        g.setFill(Color.web("#17283b", .94));
-        g.fillRoundRect(x - w / 2, y - 8, w, 12, 4, 4);
-        texto(g, x, y + 1, valor, 6, "#ffffff", true, true);
+    private void cara(GraphicsContext g, double[] xs, double[] ys, String color) {
+        g.setFill(Color.web(color));
+        g.fillPolygon(xs, ys, xs.length);
     }
 
-    private void texto(GraphicsContext g, double x, double y, String valor, double size, String color, boolean bold) {
+    private void placa(GraphicsContext g, double x, double y, String valor, String color) {
+        double w = Math.max(42, valor.length() * 5.3 + 12);
+        g.setFill(Color.web("#14243a", .94));
+        g.fillRoundRect(x - w/2, y - 9, w, 17, 5, 5);
+        g.setStroke(Color.web(color, .9));
+        g.setLineWidth(1);
+        g.strokeRoundRect(x - w/2, y - 9, w, 17, 5, 5);
+        texto(g, x, y + 3, valor, 7, "#f6f9fc", true, true);
+    }
+
+    private void texto(GraphicsContext g, double x, double y, String valor, double size,
+                       String color, boolean bold) {
         texto(g, x, y, valor, size, color, bold, false);
     }
 
-    private void texto(GraphicsContext g, double x, double y, String valor, double size, String color, boolean bold, boolean centrado) {
+    private void texto(GraphicsContext g, double x, double y, String valor, double size,
+                       String color, boolean bold, boolean centrado) {
         g.setFill(Color.web(color));
-        g.setFont(Font.font("Arial", bold ? javafx.scene.text.FontWeight.BOLD : javafx.scene.text.FontWeight.NORMAL, size));
+        g.setFont(Font.font("Arial", bold ? javafx.scene.text.FontWeight.BOLD
+                : javafx.scene.text.FontWeight.NORMAL, size));
         g.setTextAlign(centrado ? TextAlignment.CENTER : TextAlignment.LEFT);
         g.fillText(valor, x, y);
     }
 
     private void leyenda(GraphicsContext g, double x, double y, String color, String nombre) {
         g.setFill(Color.web(color));
-        g.fillOval(x, y - 8, 9, 9);
-        texto(g, x + 14, y, nombre, 8, "#cbd5e1", false);
+        g.fillOval(x, y - 7, 8, 8);
+        texto(g, x + 12, y, nombre, 8, "#cbd5e1", false);
     }
 }
