@@ -37,7 +37,8 @@ ejecutar_consola.bat
 
 - Hospital simulado con dos pisos y 60 agentes.
 - Rutas calculadas mediante A* según perfil de movilidad, velocidad
-  individual y duración real de escaleras y ascensor.
+  individual y duración real de escaleras y ascensor; los traslados asistidos
+  solo usan escaleras cuando hay equipo y personal suficientes.
 - Planificador Las Vegas que distribuye pacientes asistidos en turnos
   factibles y reutiliza los equipos y el personal entre turnos.
 - Cola de conexiones con capacidad limitada, prioridades clínicas y
