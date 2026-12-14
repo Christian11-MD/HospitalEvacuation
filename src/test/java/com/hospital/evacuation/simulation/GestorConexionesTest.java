@@ -58,6 +58,24 @@ class GestorConexionesTest {
     }
 
     @Test
+    void rechazaExplicitamenteSillaDeRuedasEnEscaleras() {
+        var origen = new Ubicacion(2, 5, 10);
+        var destino = new Ubicacion(1, 5, 10);
+        var escalera = new Conexion("Escalera A", TipoConexion.ESCALERA,
+                origen, destino, 1, 2.0, 2.0);
+        var silla = persona(20, TipoPersona.PACIENTE_SILLA_RUEDAS,
+                PerfilMovilidad.SILLA_RUEDAS, origen);
+        var config = ConfiguracionEscenario.predeterminada();
+        var asistencia = new GestorAsistencia(config, List.of(silla));
+        var gestor = new GestorConexiones(config, asistencia);
+
+        assertFalse(gestor.solicitarPaso(escalera, silla),
+                "El motor debe impedir escaleras a una persona en silla de ruedas");
+        assertEquals(0, gestor.getCantidadEnEspera());
+        assertEquals(0, gestor.getCantidadEnTransito());
+    }
+
+    @Test
     void prioridadDeCamillaPrevaleceSobreOrdenAleatorio() {
         var origen = new Ubicacion(1, 5, 10);
         var destino = new Ubicacion(2, 5, 10);
