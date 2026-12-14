@@ -59,6 +59,19 @@ superación del umbral usan todas las repeticiones; una repetición incompleta
 se cuenta como fallo para el umbral. Los bloqueos acumulados no son episodios
 únicos ni equivalen directamente a segundos perdidos.
 
+## Prueba de regresión del escenario predeterminado
+
+En la prueba automatizada con población de semilla fija y la configuración
+predeterminada, el tiempo pasó de **134.75 s** en la versión anterior de la
+política de rutas a **74.50 s** con la selección de conexiones basada en
+duración y disponibilidad de recursos. La reducción observada en esa ejecución
+determinista es aproximadamente **44.7%**.
+
+Este dato es una prueba de regresión de una población y una semilla concretas;
+no es el promedio Monte Carlo ni una garantía para otras poblaciones. Para
+conclusiones experimentales deben utilizarse las repeticiones y estadísticas
+definidas en este protocolo.
+
 ## Procedimiento recomendado
 
 1. Ejecutar las pruebas automatizadas con `mvn clean test`.
