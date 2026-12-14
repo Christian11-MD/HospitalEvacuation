@@ -23,13 +23,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Interfaz JavaFX con visualización en vivo del motor multiagente. */
 public class HospitalEvacuationApp extends Application {
-    private static final int ANCHO = 900;
-    private static final int ALTO = 560;
-    private final HospitalRendererIsometrico renderizador = new HospitalRendererIsometrico();
+    private final HospitalRendererEdificio renderizador = new HospitalRendererEdificio();
 
     private final TextArea consola = new TextArea();
-    private final Canvas mapaPiso1 = new Canvas(ANCHO, ALTO);
-    private final Canvas mapaPiso2 = new Canvas(ANCHO, ALTO);
+    private final Canvas mapaHospital = new Canvas(1120, 760);
     private final Label estado = new Label("Preparado · 60 personas");
     private final Label metricas = new Label("Evacuados: 0  |  Zona segura: 0  |  Pendientes: 60  |  Tiempo: 0.0 s");
     private final Button iniciar = new Button("▶ Iniciar evacuación");
@@ -80,13 +77,14 @@ public class HospitalEvacuationApp extends Application {
         VBox cabecera = new VBox(9, titulo, subtitulo, acciones, estado, metricas);
         cabecera.setPadding(new Insets(16));
 
-        VBox panel1 = panelPiso("01  ·  PLANTA BAJA  /  SALIDAS", mapaPiso1);
-        VBox panel2 = panelPiso("02  ·  PLANTA ALTA  /  ÁREA CLÍNICA", mapaPiso2);
-        HBox mapas = new HBox(18, panel1, panel2);
-        mapas.setAlignment(Pos.TOP_CENTER);
-        ScrollPane visor = new ScrollPane(mapas);
-        visor.setFitToWidth(true); visor.setFitToHeight(false);
-        visor.setStyle("-fx-background: #101b2b; -fx-background-color: #101b2b; -fx-padding: 10;");
+        VBox maqueta = panelHospital("VISTA GENERAL · PLANTA BAJA + PLANTA ALTA", mapaHospital);
+        StackPane centro = new StackPane(maqueta);
+        centro.setAlignment(Pos.TOP_CENTER);
+        ScrollPane visor = new ScrollPane(centro);
+        visor.setFitToWidth(true);
+        visor.setFitToHeight(true);
+        visor.setPannable(true);
+        visor.setStyle("-fx-background: #101b2b; -fx-background-color: #101b2b; -fx-padding: 8;");
 
         Label leyenda = new Label("AGENTES   · Paciente ambulatorio   · Silla de ruedas   · Camilla   · Personal médico   · Visitante");
         leyenda.setStyle("-fx-text-fill: #cbd5e1; -fx-padding: 6 16 2 16;");
@@ -99,8 +97,8 @@ public class HospitalEvacuationApp extends Application {
         BorderPane root = new BorderPane(); root.setTop(cabecera); root.setCenter(visor); root.setBottom(inferior);
         root.setStyle("-fx-background-color: #101b2b;");
         stage.setTitle("Hospital Evacuation · Simulación multiagente");
-        stage.setMinWidth(1480); stage.setMinHeight(900);
-        stage.setScene(new Scene(root, 1660, 1040));
+        stage.setMinWidth(1180); stage.setMinHeight(820);
+        stage.setScene(new Scene(root, 1360, 980));
         prepararEscenario();
         ultimoFotograma = fotogramaInicial();
         renderizar(ultimoFotograma);
@@ -108,13 +106,14 @@ public class HospitalEvacuationApp extends Application {
         stage.show();
     }
 
-    private VBox panelPiso(String titulo, Canvas canvas) {
+    private VBox panelHospital(String titulo, Canvas canvas) {
         Label label = new Label(titulo);
-        label.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;");
+        label.setStyle("-fx-text-fill: #e5edf5; -fx-font-weight: bold; -fx-font-size: 12px;");
         StackPane contenedor = new StackPane(canvas);
         contenedor.setStyle("-fx-background-color: #0b1422; -fx-background-radius: 12; -fx-border-color: #2a3c52; -fx-border-radius: 12;");
-        VBox panel = new VBox(10, label, contenedor);
-        panel.setPadding(new Insets(14));
+        VBox panel = new VBox(8, label, contenedor);
+        panel.setAlignment(Pos.TOP_CENTER);
+        panel.setPadding(new Insets(12));
         panel.setStyle("-fx-background-color: #182638; -fx-background-radius: 14; -fx-border-color: #2b4058; -fx-border-radius: 14;");
         return panel;
     }
@@ -245,12 +244,7 @@ public class HospitalEvacuationApp extends Application {
     }
 
     private void renderizar(FotogramaSimulacion frame) {
-        dibujarPiso(mapaPiso1, hospital.obtenerPiso(1), 1, frame);
-        dibujarPiso(mapaPiso2, hospital.obtenerPiso(2), 2, frame);
-    }
-
-    private void dibujarPiso(Canvas canvas, Piso piso, int numero, FotogramaSimulacion frame) {
-        renderizador.dibujar(canvas, piso, numero, frame);
+        renderizador.dibujar(mapaHospital, hospital, frame);
     }
 
     private void compararEscenarios() {
