@@ -207,9 +207,9 @@ public class HospitalEvacuationApp extends Application {
             consola.appendText(String.format("\nFIN · evacuados=%d · zona segura=%d · pendientes=%d · tiempo=%.2f s · movimientos=%d · congestiones=%d%n",
                     resultado.personasEvacuadas(), resultado.personasEnZonaSegura(), resultado.personasPendientes(),
                     resultado.tiempoTotal(), resultado.movimientos(), resultado.eventosCongestion()));
-            consola.appendText("Puntos con más bloqueos (ubicación -> intentos):\\n");
+            consola.appendText("Puntos con más bloqueos (ubicación -> intentos):\n");
             resultado.puntosCongestion().forEach((ubicacion, cantidad) ->
-                    consola.appendText("  " + ubicacion + " -> " + cantidad + "\\n"));
+                    consola.appendText("  " + ubicacion + " -> " + cantidad + "\n"));
         }
     }
 
