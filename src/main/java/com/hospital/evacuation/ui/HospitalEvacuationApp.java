@@ -284,9 +284,19 @@ public class HospitalEvacuationApp extends Application {
         task.setOnSucceeded(e -> {
             for (var c : task.getValue()) {
                 var r = c.resultado();
-                consola.appendText(String.format("Ascensor %s | completas=%d/20 | tiempo medio=%.2f s | probabilidad completar=%.2f%% | congestión media=%.2f%n",
+                consola.appendText(String.format(
+                        "Ascensor %s | completas=%d/%d (%.1f%%) | tiempo medio=%.2f s | DE=%.2f s | min=%.2f s | max=%.2f s | P95=%.2f s%n",
                         c.escenario().ascensorHabilitado() ? "habilitado" : "deshabilitado",
-                        r.experimentosCompletados(), r.tiempoPromedio(), r.probabilidadCompletar(), r.promedioCongestiones()));
+                        r.experimentosCompletados(), r.repeticiones(),
+                        r.probabilidadCompletar(), r.tiempoPromedio(),
+                        r.desviacionEstandar(), r.tiempoMinimo(),
+                        r.tiempoMaximo(), r.percentil95()));
+                consola.appendText(String.format(
+                        "  Umbral=%.1f s | supera umbral/no completa=%.1f%% | evacuadas=%.1f | zona segura=%.1f | pendientes=%.1f | espera acumulada=%.2f s | bloqueos=%.2f%n",
+                        r.umbralTiempo(), r.probabilidadSuperarUmbral(),
+                        r.promedioEvacuadas(), r.promedioZonaSegura(),
+                        r.promedioPendientes(), r.promedioTiempoEspera(),
+                        r.promedioCongestiones()));
             }
             iniciar.setDisable(false); comparar.setDisable(false);
         });
