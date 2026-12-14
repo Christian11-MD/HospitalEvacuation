@@ -36,7 +36,8 @@ ejecutar_consola.bat
 ## Funcionalidades
 
 - Hospital simulado con dos pisos y 60 agentes.
-- Rutas calculadas mediante A* según perfil de movilidad.
+- Rutas calculadas mediante A* según perfil de movilidad, velocidad
+  individual y duración real de escaleras y ascensor.
 - Planificador Las Vegas que distribuye pacientes asistidos en turnos
   factibles y reutiliza los equipos y el personal entre turnos.
 - Cola de conexiones con capacidad limitada, prioridades clínicas y
