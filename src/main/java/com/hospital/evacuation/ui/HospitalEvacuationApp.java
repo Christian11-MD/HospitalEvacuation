@@ -45,6 +45,7 @@ public class HospitalEvacuationApp extends Application {
     private volatile boolean ejecutando;
     private volatile boolean pausaActiva;
     private Task<ResultadoSimulacion> tareaActual;
+    private long generacionSimulacion;
     private FotogramaSimulacion ultimoFotograma;
 
     @Override public void start(Stage stage) {
@@ -143,6 +144,7 @@ public class HospitalEvacuationApp extends Application {
             if (pausaActiva) alternarPausa();
             return;
         }
+        final long generacion = ++generacionSimulacion;
         cancelado.set(false); pausado.set(false); pausaActiva = false; ejecutando = true;
         iniciar.setDisable(true); pausar.setDisable(false); comparar.setDisable(true);
         iniciar.setText("▶ Ejecutando..."); pausar.setText("Ⅱ Pausar");
@@ -151,13 +153,21 @@ public class HospitalEvacuationApp extends Application {
             @Override protected ResultadoSimulacion call() {
                 return new MotorSimulacion(ConfiguracionEscenario.predeterminada()).simular(
                         hospital, poblacion, rutas, false,
-                        frame -> Platform.runLater(() -> { ultimoFotograma = frame; renderizar(frame); actualizarMetricas(frame); }),
+                        frame -> Platform.runLater(() -> {
+                            if (generacion != generacionSimulacion) return;
+                            ultimoFotograma = frame;
+                            renderizar(frame);
+                            actualizarMetricas(frame);
+                        }),
                         pausado::get, cancelado::get, 55);
             }
         };
         tareaActual = tarea;
-        tarea.setOnSucceeded(e -> finalizarTarea(tarea.getValue()));
+        tarea.setOnSucceeded(e -> {
+            if (generacion == generacionSimulacion) finalizarTarea(tarea.getValue());
+        });
         tarea.setOnFailed(e -> {
+            if (generacion != generacionSimulacion) return;
             consola.appendText("Error del motor: " + tarea.getException() + "\n");
             finalizarTarea(null);
         });
@@ -172,6 +182,7 @@ public class HospitalEvacuationApp extends Application {
     }
 
     private void reiniciarSimulacion() {
+        generacionSimulacion++;
         cancelado.set(true); pausado.set(false); pausaActiva = false;
         if (tareaActual != null) tareaActual.cancel();
         ejecutando = false;
@@ -274,6 +285,10 @@ public class HospitalEvacuationApp extends Application {
         Thread t = new Thread(task, "comparacion-escenarios"); t.setDaemon(true); t.start();
     }
 
-    @Override public void stop() { cancelado.set(true); }
+    @Override public void stop() {
+        generacionSimulacion++;
+        cancelado.set(true);
+        pausado.set(false);
+    }
     public static void main(String[] args) { launch(args); }
 }
