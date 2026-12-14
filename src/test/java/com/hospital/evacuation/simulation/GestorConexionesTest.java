@@ -54,7 +54,7 @@ class GestorConexionesTest {
         var origen = new Ubicacion(1, 5, 10);
         var destino = new Ubicacion(2, 5, 10);
         var conexion = new Conexion("Escalera A", TipoConexion.ESCALERA,
-                origen, destino, 2, 2.0, 2.0);
+                origen, destino, 1, 2.0, 2.0);
 
         var personal = List.of(
                 persona(10, TipoPersona.PERSONAL_MEDICO, PerfilMovilidad.AUTONOMO,
