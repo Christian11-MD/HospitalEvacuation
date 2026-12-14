@@ -67,7 +67,7 @@ public class HospitalEvacuationApp extends Application {
             prepararEscenario();
             ultimoFotograma = fotogramaInicial();
             renderizar(ultimoFotograma);
-            consola.appendText("\\nConfiguración visual: ascensor "
+            consola.appendText("\nConfiguración visual: ascensor "
                     + (ascensorHabilitado.isSelected() ? "habilitado." : "deshabilitado.")
                     + " Se regeneraron las rutas para el escenario seleccionado.\\n");
         });
