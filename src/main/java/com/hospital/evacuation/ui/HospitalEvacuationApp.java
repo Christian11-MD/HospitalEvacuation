@@ -28,8 +28,8 @@ public class HospitalEvacuationApp extends Application {
     private final HospitalRendererIsometrico renderizador = new HospitalRendererIsometrico();
 
     private final TextArea consola = new TextArea();
-    private final Canvas mapaPiso1 = new Canvas(ANCHO * TAM_CELDA, ALTO * TAM_CELDA);
-    private final Canvas mapaPiso2 = new Canvas(ANCHO * TAM_CELDA, ALTO * TAM_CELDA);
+    private final Canvas mapaPiso1 = new Canvas(ANCHO, ALTO);
+    private final Canvas mapaPiso2 = new Canvas(ANCHO, ALTO);
     private final Label estado = new Label("Preparado · 60 personas");
     private final Label metricas = new Label("Evacuados: 0  |  Zona segura: 0  |  Pendientes: 60  |  Tiempo: 0.0 s");
     private final Button iniciar = new Button("▶ Iniciar evacuación");
