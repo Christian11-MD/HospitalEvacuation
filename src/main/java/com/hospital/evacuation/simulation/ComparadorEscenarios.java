@@ -4,7 +4,7 @@ import com.hospital.evacuation.model.Hospital;
 import java.util.*;
 import java.util.function.Function;
 
-/** Ejecuta experimentos Monte Carlo independientes para comparar configuraciones. */
+/** Compara configuraciones Monte Carlo con las mismas semillas por repetición. */
 public final class ComparadorEscenarios {
     public record Comparacion(ConfiguracionEscenario escenario, ResultadoMonteCarlo resultado) {}
 
