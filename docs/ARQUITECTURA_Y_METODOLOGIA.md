@@ -123,7 +123,7 @@ una norma de seguridad.
   Las personas en la zona segura interna se contabilizan por separado.
 - **Movimientos por persona:** movimientos registrados / población.
 - **Espera media por persona:** espera acumulada / población.
-- **Congestiones por persona:** eventos de congestión / población.
+- **Bloqueos acumulados por persona:** intentos de avance bloqueados / población.
 - **Cumplimiento del umbral:** evacuación completa y tiempo total menor o
   igual al umbral experimental.
 - **Probabilidad de completar:** experimentos completos / total de
