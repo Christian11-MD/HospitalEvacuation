@@ -1,0 +1,84 @@
+# Protocolo de experimentación
+
+## Objetivo
+
+Evaluar de forma reproducible cómo las rutas, la capacidad de las conexiones y
+la disponibilidad del ascensor afectan el desempeño del escenario académico.
+Los experimentos no representan una certificación ni una predicción de un
+hospital real.
+
+## Configuración de referencia
+
+- Población: 60 agentes generados por semilla.
+- Infraestructura: dos pisos, dos escaleras, salidas y una zona segura interna.
+- Escenario A: ascensor de evacuación habilitado.
+- Escenario B: ascensor de evacuación deshabilitado.
+- Umbral experimental inicial: 120 segundos.
+- Comparación visual: 20 repeticiones por escenario.
+- Ejecución de consola: 100 repeticiones por escenario configurado en Main.
+
+El umbral de 120 segundos es una referencia de comparación del proyecto,
+no una norma ni un tiempo seguro de evacuación.
+
+## Reproducibilidad
+
+Cada repetición utiliza una semilla derivada de la semilla base. La misma
+semilla controla la generación de la población y el orden aleatorizado del
+planificador Las Vegas. Comparar escenarios con semillas pareadas hace que
+la repetición i de cada escenario parta de la misma población y del mismo
+orden aleatorizado.
+
+Para repetir un experimento deben conservarse:
+- semilla base;
+- número de repeticiones;
+- configuración del escenario;
+- versión o commit del código;
+- umbral de comparación.
+
+## Indicadores
+
+| Indicador | Interpretación |
+|---|---|
+| Tiempo promedio | Promedio de tiempos de evacuaciones completas únicamente |
+| Desviación estándar | Dispersión poblacional de los tiempos completos |
+| Mínimo y máximo | Menor y mayor tiempo de las evacuaciones completas |
+| Percentil 95 | Percentil de rango más cercano sobre tiempos completos |
+| Probabilidad de completar | Repeticiones completas / repeticiones totales |
+| Supera umbral o no completa | Repeticiones incompletas o con tiempo superior al umbral / total |
+| Evacuadas | Personas que alcanzaron una salida exterior |
+| Zona segura | Personas que alcanzaron la zona segura interna, informadas aparte |
+| Pendientes | Personas que no alcanzaron un destino final |
+| Espera acumulada | Suma del tiempo de espera de todos los agentes |
+| Bloqueos acumulados | Intentos de avance que encontraron una celda ocupada |
+
+Los tiempos promedio, desviación, mínimo, máximo y percentil 95 se calculan
+solo sobre evacuaciones completas. La probabilidad de completar y la tasa de
+superación del umbral usan todas las repeticiones; una repetición incompleta
+se cuenta como fallo para el umbral. Los bloqueos acumulados no son episodios
+únicos ni equivalen directamente a segundos perdidos.
+
+## Procedimiento recomendado
+
+1. Ejecutar las pruebas automatizadas con `mvn clean test`.
+2. Ejecutar la comparación de escenarios desde JavaFX.
+3. Registrar el commit, las semillas, la configuración y todos los indicadores.
+4. Repetir la comparación con una semilla base distinta como análisis de
+   sensibilidad.
+5. No cambiar varias variables simultáneamente. Para estudiar un factor,
+   mantener constantes los demás.
+6. Comparar tanto el tiempo medio como la probabilidad de completar. Un tiempo
+   medio bajo no es una mejora si aumenta la cantidad de evacuaciones
+   incompletas.
+7. Informar los resultados observados, incluidos los casos desfavorables. No
+   reemplazar datos faltantes por estimaciones ni presentar resultados de
+   pruebas pequeñas como evidencia concluyente.
+
+## Interpretación
+
+Una configuración puede reducir el tiempo de las evacuaciones completas y,
+al mismo tiempo, empeorar la probabilidad de completar. Por ello, no debe
+declararse ganadora usando solo el promedio. La comparación debe considerar
+la finalización, el tiempo, la espera y la congestión conjuntamente.
+
+Los resultados obtenidos son válidos únicamente bajo las reglas, parámetros
+y geometría de este simulador académico.
