@@ -15,11 +15,11 @@ import javafx.scene.text.TextAlignment;
  * conectores abstractos. El modelo de evacuacion permanece intacto.
  */
 final class HospitalRendererEdificio {
-    private static final double TW = 17.5;
-    private static final double TH = 8.75;
+    private static final double TW = 20;
+    private static final double TH = 5.7;
     private static final double OX = 560;
-    private static final double PISO_ALTO_Y = 105;
-    private static final double PISO_BAJO_Y = 390;
+    private static final double PISO_ALTO_Y = 120;
+    private static final double PISO_BAJO_Y = 395;
     private static final double ALTURA_NIVEL = PISO_BAJO_Y - PISO_ALTO_Y;
     private static final double GROSOR_LOSA = 12;
 
