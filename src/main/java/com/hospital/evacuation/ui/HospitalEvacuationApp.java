@@ -75,11 +75,13 @@ public class HospitalEvacuationApp extends Application {
         visor.setFitToWidth(true); visor.setFitToHeight(true);
         visor.setStyle("-fx-background: #111827; -fx-background-color: #111827;");
 
-        Label leyenda = new Label("● Ambulatorio  ● Silla de ruedas  ● Camilla  ● Personal médico  ● Visitante     |     Verde: evacuado / zona segura");
-        leyenda.setStyle("-fx-text-fill: #cbd5e1; -fx-padding: 6 16 6 16;");
+        Label leyenda = new Label("PERSONAS: Celeste = ambulatorio · Amarillo = silla de ruedas · Rosa = camilla · Morado = personal médico · Blanco = visitante");
+        leyenda.setStyle("-fx-text-fill: #cbd5e1; -fx-padding: 6 16 2 16;");
+        Label leyendaMapa = new Label("MAPA: Morado = escalera · Rojo = obstáculo · Turquesa = ascensor · Verde = salida o zona segura · Gris claro = pasillo");
+        leyendaMapa.setStyle("-fx-text-fill: #cbd5e1; -fx-padding: 2 16 6 16;");
         consola.setEditable(false); consola.setWrapText(false); consola.setPrefRowCount(8);
         consola.setStyle("-fx-control-inner-background: #0b1220; -fx-text-fill: #d1d5db; -fx-font-family: 'Consolas'; -fx-font-size: 11px;");
-        VBox inferior = new VBox(4, leyenda, new Label("REGISTRO DE EJECUCIÓN"), consola);
+        VBox inferior = new VBox(4, leyenda, leyendaMapa, new Label("REGISTRO DE EJECUCIÓN"), consola);
         inferior.setPadding(new Insets(8, 16, 14, 16));
         BorderPane root = new BorderPane(); root.setTop(cabecera); root.setCenter(visor); root.setBottom(inferior);
         root.setStyle("-fx-background-color: #111827;");
@@ -197,6 +199,10 @@ public class HospitalEvacuationApp extends Application {
         iniciar.setDisable(false); iniciar.setText("▶ Iniciar de nuevo");
         pausar.setDisable(true); comparar.setDisable(false);
         if (resultado != null) {
+            metricas.setText(String.format("Evacuados: %d  |  Zona segura: %d  |  Pendientes: %d  |  Tiempo: %.1f s  |  Movimientos: %d  |  Bloqueos acumulados: %d",
+                    resultado.personasEvacuadas(), resultado.personasEnZonaSegura(),
+                    resultado.personasPendientes(), resultado.tiempoTotal(),
+                    resultado.movimientos(), resultado.eventosCongestion()));
             estado.setText(resultado.evacuacionCompleta() ? "Evacuación completada" : "Simulación finalizada con personas pendientes");
             consola.appendText(String.format("\nFIN · evacuados=%d · zona segura=%d · pendientes=%d · tiempo=%.2f s · movimientos=%d · congestiones=%d%n",
                     resultado.personasEvacuadas(), resultado.personasEnZonaSegura(), resultado.personasPendientes(),
@@ -205,7 +211,7 @@ public class HospitalEvacuationApp extends Application {
     }
 
     private void actualizarMetricas(FotogramaSimulacion f) {
-        metricas.setText(String.format("Evacuados: %d  |  Zona segura: %d  |  Pendientes: %d  |  Tiempo: %.1f s  |  Movimientos: %d  |  Congestiones: %d",
+        metricas.setText(String.format("Evacuados: %d  |  Zona segura: %d  |  Pendientes: %d  |  Tiempo: %.1f s  |  Movimientos: %d  |  Bloqueos acumulados: %d",
                 f.evacuados(), f.enZonaSegura(), f.pendientes(), f.tiempo(), f.movimientos(), f.congestiones()));
     }
 
