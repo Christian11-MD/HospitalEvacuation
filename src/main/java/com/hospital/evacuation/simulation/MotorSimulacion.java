@@ -25,6 +25,7 @@ public class MotorSimulacion {
         double progresoMovimiento;
         double tiempoEspera;
         double tiempoBloqueado;
+        double tiempoFinalizacion;
 
         boolean solicitudConexion;
         boolean enTransito;
@@ -202,7 +203,7 @@ public class MotorSimulacion {
             agentesPorId.put(persona.getId(), agente);
 
             if (ruta.size() == 1) {
-                finalizarAgente(agente, ocupacion, hospital);
+                finalizarAgente(agente, ocupacion, hospital, 0.0);
             }
         }
 
@@ -322,7 +323,8 @@ public class MotorSimulacion {
                         finalizarAgente(
                                 agente,
                                 ocupacion,
-                                hospital);
+                                hospital,
+                                tiempo);
                     }
 
                     // Si es una celda intermedia,
@@ -592,6 +594,7 @@ public class MotorSimulacion {
                         personasSinRuta);
 
         if (mostrarMensajes) {
+            mostrarAgentesMasLentos(agentes);
             mostrarResultados(resultado);
         }
 
@@ -768,7 +771,8 @@ public class MotorSimulacion {
     private void finalizarAgente(
             Agente agente,
             Map<Ubicacion, Integer> ocupacion,
-            Hospital hospital) {
+            Hospital hospital,
+            double tiempoActual) {
 
         if (agente.terminado) {
             return;
@@ -789,6 +793,7 @@ public class MotorSimulacion {
 
         ocupacion.remove(destino);
 
+        agente.tiempoFinalizacion = tiempoActual;
         agente.terminado = true;
     }
 
@@ -831,6 +836,25 @@ public class MotorSimulacion {
 
         return agentes.stream().anyMatch(
                 agente -> !agente.terminado);
+    }
+
+    private void mostrarAgentesMasLentos(List<Agente> agentes) {
+        System.out.println("\n--- AGENTES CON MAYOR TIEMPO DE FINALIZACION ---");
+        agentes.stream()
+                .filter(agente -> agente.terminado)
+                .sorted(Comparator.comparingDouble(
+                        (Agente agente) -> agente.tiempoFinalizacion).reversed())
+                .limit(10)
+                .forEach(agente -> System.out.printf(
+                        "Persona %d | %s | %s | velocidad=%.2f | reacción=%.2f s | ruta=%d celdas | espera=%.2f s | finalizó=%.2f s%n",
+                        agente.persona.getId(),
+                        agente.persona.getTipo(),
+                        agente.persona.getPerfilMovilidad(),
+                        agente.persona.getVelocidad(),
+                        agente.persona.getTiempoReaccion(),
+                        agente.ruta.size(),
+                        agente.tiempoEspera,
+                        agente.tiempoFinalizacion));
     }
 
     // ==============================================
