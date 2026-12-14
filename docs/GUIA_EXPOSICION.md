@@ -108,7 +108,16 @@ La reducción es de aproximadamente 44.7%. Explica que se trata de una
 comparación determinista de una semilla concreta; los promedios y la
 variabilidad se deben presentar con los experimentos Monte Carlo.
 
-## 7. Preguntas que podrían hacer
+## 7. Comparación Monte Carlo de referencia
+
+En una comparación reproducible de 20 repeticiones por escenario (semilla
+base `20261213`), ambos escenarios completaron 20 de 20 evacuaciones. Con el
+ascensor habilitado, el tiempo promedio fue 93.65 s y el percentil 95 fue
+134.00 s; sin ascensor, el promedio fue 96.11 s y el percentil 95 fue
+173.25 s. La muestra sugiere una ventaja del ascensor en tiempo y variabilidad,
+pero no permite generalizar a todos los hospitales ni escenarios.
+
+## 8. Preguntas que podrían hacer
 
 **¿Por qué usar A*?**  
 Porque permite buscar rutas de costo bajo usando el costo recorrido y una
