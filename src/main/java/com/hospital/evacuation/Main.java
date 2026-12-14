@@ -762,11 +762,15 @@ public class Main {
                 configuracion, poblacion);
         var planLasVegas = gestorPlanificacion.planificarAsignacionesLasVegas(
                 poblacion, 20261213L);
-        System.out.printf("Diagnóstico Las Vegas (asignación simultánea): %s | pacientes asignados=%d | solicitudes evaluadas=%d | semilla=%d%n",
-                planLasVegas.encontrada() ? "factible" : "no factible con los recursos actuales",
-                planLasVegas.asignaciones().size(), planLasVegas.nodosExplorados(), planLasVegas.semilla());
-        if (!planLasVegas.encontrada()) {
-            System.out.println("Nota: esto no impide la evacuación progresiva; durante la simulación los equipos y el personal se liberan y reutilizan tras cada traslado.");
+        System.out.printf("Plan Las Vegas: %s | pacientes programados=%d/%d | turnos=%d | solicitudes evaluadas=%d | semilla=%d%n",
+                planLasVegas.encontrada() ? "plan completo y factible" : "no factible",
+                planLasVegas.asignaciones().size(),
+                poblacion.stream().filter(Persona::requiereAsistencia).count(),
+                planLasVegas.turnos(), planLasVegas.nodosExplorados(), planLasVegas.semilla());
+        if (planLasVegas.encontrada()) {
+            System.out.println("Los equipos y el personal se reutilizan entre turnos; la prioridad clínica se conserva en la cola de atención.");
+        } else {
+            System.out.println("No se pudo programar la totalidad de las solicitudes con la configuración actual.");
         }
 
         MotorSimulacion motor =
