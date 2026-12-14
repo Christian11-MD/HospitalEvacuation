@@ -26,12 +26,12 @@ class GestorConexionesTest {
                 PerfilMovilidad.AUTONOMO, new Ubicacion(1, 3, 3));
         var medico2 = persona(11, TipoPersona.PERSONAL_MEDICO,
                 PerfilMovilidad.AUTONOMO, new Ubicacion(1, 4, 3));
-        // Se usan pacientes autónomos para probar el desempate Las Vegas
-        // sin contradecir la regla que prohíbe escaleras a sillas de ruedas.
-        var paciente1 = persona(1, TipoPersona.PACIENTE_AMBULATORIO,
-                PerfilMovilidad.AUTONOMO, origen);
-        var paciente2 = persona(2, TipoPersona.PACIENTE_AMBULATORIO,
-                PerfilMovilidad.AUTONOMO, origen);
+        // Dos pacientes en camilla pueden usar escaleras con equipo y
+        // personal; así se prueba el desempate Las Vegas entre iguales.
+        var paciente1 = persona(1, TipoPersona.PACIENTE_CAMILLA,
+                PerfilMovilidad.CAMILLA, origen);
+        var paciente2 = persona(2, TipoPersona.PACIENTE_CAMILLA,
+                PerfilMovilidad.CAMILLA, origen);
 
         var poblacion = List.of(medico1, medico2, paciente1, paciente2);
         var config = new ConfiguracionEscenario(1, 1, 1, 2, true, 4, 12.0);
