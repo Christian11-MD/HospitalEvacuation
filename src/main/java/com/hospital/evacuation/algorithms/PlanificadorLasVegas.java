@@ -3,11 +3,10 @@ package com.hospital.evacuation.algorithms;
 import java.util.*;
 
 /**
- * Asignador aleatorizado de tipo Las Vegas. Aleatoriza el orden de atención y
- * la selección del personal, pero valida todas las restricciones antes de
- * devolver cada asignación. Nunca reutiliza personas ni excede equipos.
- * Solo declara éxito cuando todas las solicitudes quedan asignadas.
- * No afirma encontrar el óptimo global.
+ * Planificador aleatorizado Las Vegas para la atención progresiva de pacientes.
+ * Cada turno respeta la disponibilidad simultánea de equipos y personal.
+ * Los recursos se reutilizan en turnos posteriores; el resultado solo es válido
+ * si todas las solicitudes quedan programadas.
  */
 public final class PlanificadorLasVegas {
     public enum Equipo { SILLA_EVACUACION, EQUIPO_CAMILLA }
@@ -19,59 +18,100 @@ public final class PlanificadorLasVegas {
                 throw new IllegalArgumentException("Solicitud inválida");
         }
     }
-    public record Asignacion(int idPaciente, Equipo equipo, List<Integer> personal) {
-        public Asignacion { personal = List.copyOf(personal); }
-    }
-    public record Resultado(boolean encontrada, List<Asignacion> asignaciones,
-                             long nodosExplorados, long semilla) {
-        public Resultado { asignaciones = List.copyOf(asignaciones); }
+
+    /** turno identifica el lote simultáneo; personal no se repite dentro del mismo turno. */
+    public record Asignacion(int idPaciente, Equipo equipo, List<Integer> personal, int turno) {
+        public Asignacion {
+            personal = List.copyOf(personal);
+            if (turno < 1) throw new IllegalArgumentException("Turno inválido");
+        }
     }
 
-    private final Random random;
+    public record Resultado(boolean encontrada, List<Asignacion> asignaciones,
+                            long nodosExplorados, long semilla, int turnos) {
+        public Resultado {
+            asignaciones = List.copyOf(asignaciones);
+            if (nodosExplorados < 0 || turnos < 0)
+                throw new IllegalArgumentException("Estadísticas inválidas");
+            if (!encontrada && (!asignaciones.isEmpty() || turnos != 0))
+                throw new IllegalArgumentException("Un plan fallido no puede contener asignaciones");
+        }
+    }
+
     private final long semilla;
 
     public PlanificadorLasVegas(long semilla) {
         this.semilla = semilla;
-        this.random = new Random(semilla);
     }
 
+    /**
+     * Construye turnos aleatorizados. En cada turno los equipos y el personal
+     * se asignan sin duplicidad; al cerrar el turno vuelven a estar disponibles.
+     */
     public Resultado planificar(List<Solicitud> solicitudes, List<Integer> personal,
                                 int sillas, int equiposCamilla) {
-        Objects.requireNonNull(solicitudes); Objects.requireNonNull(personal);
-        if (sillas < 0 || equiposCamilla < 0) throw new IllegalArgumentException("Equipos negativos");
-        if (new HashSet<>(personal).size() != personal.size()) throw new IllegalArgumentException("Personal duplicado");
-        Set<Integer> idsPacientes = new HashSet<>();
+        Objects.requireNonNull(solicitudes, "solicitudes");
+        Objects.requireNonNull(personal, "personal");
+        if (sillas < 0 || equiposCamilla < 0)
+            throw new IllegalArgumentException("Equipos negativos");
+        if (new HashSet<>(personal).size() != personal.size())
+            throw new IllegalArgumentException("Personal duplicado");
+
+        Set<Integer> ids = new HashSet<>();
         for (Solicitud s : solicitudes) {
             Objects.requireNonNull(s, "Solicitud nula");
-            if (!idsPacientes.add(s.idPaciente()))
+            if (!ids.add(s.idPaciente()))
                 throw new IllegalArgumentException("Paciente duplicado: " + s.idPaciente());
+            int maxEquipo = s.equipo() == Equipo.SILLA_EVACUACION ? sillas : equiposCamilla;
+            if (maxEquipo == 0 || s.personalRequerido() > personal.size())
+                return new Resultado(false, List.of(), solicitudes.size(), semilla, 0);
         }
+        if (solicitudes.isEmpty())
+            return new Resultado(true, List.of(), 0, semilla, 0);
 
-        List<Solicitud> orden = new ArrayList<>(solicitudes);
-        Collections.shuffle(orden, random);
-        List<Integer> disponibles = new ArrayList<>(personal);
-        Collections.shuffle(disponibles, random);
-        List<Asignacion> asignaciones = new ArrayList<>();
-        int sillasRestantes = sillas;
-        int camillasRestantes = equiposCamilla;
+        Random random = new Random(semilla);
+        List<Solicitud> pendientes = new ArrayList<>(solicitudes);
+        Collections.shuffle(pendientes, random);
+        List<Asignacion> plan = new ArrayList<>();
         long decisiones = 0;
+        int turno = 0;
 
-        for (Solicitud solicitud : orden) {
-            decisiones++;
-            boolean silla = solicitud.equipo() == Equipo.SILLA_EVACUACION;
-            if ((silla && sillasRestantes == 0) || (!silla && camillasRestantes == 0)
-                    || disponibles.size() < solicitud.personalRequerido()) continue;
+        while (!pendientes.isEmpty()) {
+            turno++;
+            int sillasDisponibles = sillas;
+            int camillasDisponibles = equiposCamilla;
+            List<Integer> personalDisponible = new ArrayList<>(personal);
+            Collections.shuffle(personalDisponible, random);
+            List<Solicitud> noAsignadas = new ArrayList<>();
 
-            List<Integer> equipo = new ArrayList<>();
-            for (int i = 0; i < solicitud.personalRequerido(); i++)
-                equipo.add(disponibles.remove(disponibles.size() - 1));
-            asignaciones.add(new Asignacion(solicitud.idPaciente(), solicitud.equipo(), equipo));
-            if (silla) sillasRestantes--; else camillasRestantes--;
+            for (Solicitud solicitud : pendientes) {
+                decisiones++;
+                boolean silla = solicitud.equipo() == Equipo.SILLA_EVACUACION;
+                boolean equipoDisponible = silla
+                        ? sillasDisponibles > 0 : camillasDisponibles > 0;
+                if (!equipoDisponible
+                        || personalDisponible.size() < solicitud.personalRequerido()) {
+                    noAsignadas.add(solicitud);
+                    continue;
+                }
+
+                List<Integer> equipoHumano = new ArrayList<>();
+                for (int i = 0; i < solicitud.personalRequerido(); i++)
+                    equipoHumano.add(personalDisponible.remove(personalDisponible.size() - 1));
+
+                plan.add(new Asignacion(solicitud.idPaciente(), solicitud.equipo(),
+                        equipoHumano, turno));
+                if (silla) sillasDisponibles--;
+                else camillasDisponibles--;
+            }
+
+            // Cada solicitud individual ya fue validada: un turno debe avanzar.
+            if (noAsignadas.size() == pendientes.size())
+                return new Resultado(false, List.of(), decisiones, semilla, 0);
+
+            pendientes = noAsignadas;
         }
-        // Una solución Las Vegas solo es válida si satisface TODAS las solicitudes.
-        // No se devuelve una asignación parcial como si fuera un plan completo.
-        boolean completa = asignaciones.size() == solicitudes.size();
-        return new Resultado(completa,
-                completa ? asignaciones : List.of(), decisiones, semilla);
+
+        return new Resultado(true, plan, decisiones, semilla, turno);
     }
 }
