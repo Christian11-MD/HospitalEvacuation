@@ -26,10 +26,12 @@ class GestorConexionesTest {
                 PerfilMovilidad.AUTONOMO, new Ubicacion(1, 3, 3));
         var medico2 = persona(11, TipoPersona.PERSONAL_MEDICO,
                 PerfilMovilidad.AUTONOMO, new Ubicacion(1, 4, 3));
-        var paciente1 = persona(1, TipoPersona.PACIENTE_SILLA_RUEDAS,
-                PerfilMovilidad.SILLA_RUEDAS, origen);
-        var paciente2 = persona(2, TipoPersona.PACIENTE_SILLA_RUEDAS,
-                PerfilMovilidad.SILLA_RUEDAS, origen);
+        // Se usan pacientes autónomos para probar el desempate Las Vegas
+        // sin contradecir la regla que prohíbe escaleras a sillas de ruedas.
+        var paciente1 = persona(1, TipoPersona.PACIENTE_AMBULATORIO,
+                PerfilMovilidad.AUTONOMO, origen);
+        var paciente2 = persona(2, TipoPersona.PACIENTE_AMBULATORIO,
+                PerfilMovilidad.AUTONOMO, origen);
 
         var poblacion = List.of(medico1, medico2, paciente1, paciente2);
         var config = new ConfiguracionEscenario(1, 1, 1, 2, true, 4, 12.0);
@@ -89,20 +91,21 @@ class GestorConexionesTest {
                         new Ubicacion(1, 4, 3)),
                 persona(12, TipoPersona.PERSONAL_MEDICO, PerfilMovilidad.AUTONOMO,
                         new Ubicacion(1, 5, 3)));
-        var silla = persona(1, TipoPersona.PACIENTE_SILLA_RUEDAS,
-                PerfilMovilidad.SILLA_RUEDAS, origen);
+        var pacienteAmbulatorio = persona(1, TipoPersona.PACIENTE_AMBULATORIO,
+                PerfilMovilidad.AUTONOMO, origen);
         var camilla = persona(2, TipoPersona.PACIENTE_CAMILLA,
                 PerfilMovilidad.CAMILLA, origen);
         var poblacion = new java.util.ArrayList<Persona>(personal);
-        poblacion.add(silla);
+        poblacion.add(pacienteAmbulatorio);
         poblacion.add(camilla);
 
         var config = new ConfiguracionEscenario(1, 1, 1, 2, true, 4, 12.0);
         var asistencia = new GestorAsistencia(config, poblacion);
-        // Aunque Las Vegas favorezca la silla, la prioridad clínica de camilla manda.
+        // Aunque Las Vegas favorezca al paciente ambulatorio, la prioridad
+        // clínica de camilla debe prevalecer.
         var gestor = new GestorConexiones(config, asistencia, Map.of(1, 0, 2, 1));
-        gestor.solicitarPaso(conexion, silla);
-        gestor.solicitarPaso(conexion, camilla);
+        assertTrue(gestor.solicitarPaso(conexion, pacienteAmbulatorio));
+        assertTrue(gestor.solicitarPaso(conexion, camilla));
 
         var actualizacion = gestor.actualizarConEventos(0.25);
 
